@@ -95,6 +95,11 @@ a:hover .h{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .latest li:first-child{padding-top:0}
 .latest time{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 .latest .h{font-size:19px;margin-top:4px}
+/* Lo último con foto */
+.latest li>a{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:14px;align-items:start}
+.latest li>a.nopic{grid-template-columns:minmax(0,1fr)}
+.latest .lt{min-width:0}
+.latest .ph{aspect-ratio:4/3;margin-top:2px}
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px;margin-top:36px;padding-top:24px;border-top:1px solid var(--rule)}
 .card .ph{aspect-ratio:3/2}
 .card .vol{margin-top:12px}
@@ -369,7 +374,7 @@ function home(){
   var side=rest.slice(0,5);
   var used=[lead].concat(side);
   var h='<div class="front"><a class="lead" href="'+href(lead)+'">'+ph(lead,true)+vol(lead)+'<h2 class="h">'+esc(lead.title)+'</h2>'+(lead.dek?'<p class="dek">'+esc(lead.dek)+'</p>':'')+'<div class="meta">Por '+esc(lead.author||'Julieta Ochoa')+' · '+esc(fdate(lead.date))+'</div></a>';
-  h+='<aside class="side"><h2 class="blockhead">Lo último</h2>'+(side.length?'<ul class="latest">'+side.map(function(a){return '<li><a href="'+href(a)+'"><time datetime="'+esc(a.date)+'">'+esc(sdate(a.date))+'</time>'+vol(a)+'<h3 class="h">'+esc(a.title)+'</h3></a></li>'}).join('')+'</ul>':'<p class="meta">Muy pronto, más notas.</p>')+'</aside></div>';
+  h+='<aside class="side"><h2 class="blockhead">Lo último</h2>'+(side.length?'<ul class="latest">'+side.map(function(a){return '<li><a href="'+href(a)+'"'+(a.image?'':' class="nopic"')+'><div class="lt"><time datetime="'+esc(a.date)+'">'+esc(sdate(a.date))+'</time>'+vol(a)+'<h3 class="h">'+esc(a.title)+'</h3></div>'+(a.image?ph(a):'')+'</a></li>'}).join('')+'</ul>':'<p class="meta">Muy pronto, más notas.</p>')+'</aside></div>';
   var more=rest.slice(5,9);used=used.concat(more);
   if(more.length)h+='<div class="row">'+more.map(function(a){return card(a)}).join('')+'</div>';
   sections().forEach(function(s){
@@ -399,7 +404,11 @@ function autolink(root){
   list.forEach(function(l){
     if(root.querySelector('a[href="'+l.url.replace(/"/g,'\\"')+'"]'))return;
     var re;try{re=new RegExp('(^|[^\\p{L}\\p{N}])('+reEsc(l.name)+')(?![\\p{L}\\p{N}])','iu')}catch(e){return}
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){for(var p=n.parentNode;p&&p!==root;p=p.parentNode){if(/^(A|H1|H2|H3|BLOCKQUOTE|FIGCAPTION)$/.test(p.nodeName))return NodeFilter.FILTER_REJECT}return NodeFilter.FILTER_ACCEPT}});
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){for(var p=n.parentNode;p&&p!==root;p=p.parentNode){
+      if(/^(A|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|FIGCAPTION)$/.test(p.nodeName))return NodeFilter.FILTER_REJECT;
+      /* subtítulos: texto en negrita que es todo el contenido de su párrafo */
+      if(/^(STRONG|B)$/.test(p.nodeName)&&p.parentNode&&p.parentNode.textContent.trim()===p.textContent.trim())return NodeFilter.FILTER_REJECT
+    }return NodeFilter.FILTER_ACCEPT}});
     var n;while((n=w.nextNode())){var m=re.exec(n.nodeValue);if(!m)continue;
       var start=m.index+m[1].length,mid=n.splitText(start);mid.splitText(m[2].length);
       var a=document.createElement('a');a.href=l.url;a.target='_blank';a.rel='noopener';a.textContent=mid.nodeValue;mid.parentNode.replaceChild(a,mid);break}
