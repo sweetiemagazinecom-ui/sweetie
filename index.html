@@ -339,7 +339,7 @@ function recent(a){return Date.now()-a._at<=30*86400000}
 function chrome(cur){
   $('today').textContent=new Intl.DateTimeFormat('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
   $('claim').textContent=DATA.tagline||'';
-  var soc=[['Instagram',DATA.instagram],['TikTok',DATA.tiktok],['Spotify',DATA.playlist],['Cornelia en vivo',DATA.coLink]].filter(function(x){return x[1]});
+  var soc=[['Instagram',DATA.instagram],['TikTok',DATA.tiktok],['X',DATA.twitter],['Spotify',DATA.playlist],['Cornelia en vivo',DATA.coLink]].filter(function(x){return x[1]});
   $('social').innerHTML=soc.map(function(x){return '<a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+x[0]+'</a>'}).join('');
   $('fsocial').parentNode.hidden=!soc.length;$('fsocial').innerHTML=soc.map(function(x){return '<li><a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+x[0]+'</a></li>'}).join('');
   var all=sections();
@@ -486,7 +486,11 @@ drawer.addEventListener('click',function(e){if(e.target.closest('a'))closeD()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeD()});
 var menu=$('menu');
 try{new IntersectionObserver(function(e){menu.classList.toggle('stuck',!e[0].isIntersecting)}).observe(document.querySelector('.mast'))}catch(e){}
+/* el link de X se lee también directo de data/ajustes.json, por si el armado de notas.json no lo copia */
+var ajustesP=fetch('data/ajustes.json',{cache:'no-cache'}).then(function(r){return r.json()}).catch(function(){return {}});
 fetch('data/notas.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
+  return ajustesP.then(function(s){d=d||{};if(s&&s.twitter&&!d.twitter)d.twitter=s.twitter;return d})
+}).then(function(d){
   DATA=Object.assign(DATA,d||{});
   DATA.articles=(DATA.articles||[]).map(function(a,i){a.id=a.id||slug(a.title)||('nota-'+i);a.date=String(a.date||'').slice(0,10);var t=/^\d{1,2}:\d{2}$/.test(String(a.time||'').trim())?String(a.time).trim():'00:00';if(t.length===4)t='0'+t;a._at=Date.parse(a.date+'T'+t+':00-03:00')||0;return a});
   if(PREVIEW){var pb=document.createElement('div');pb.textContent='Vista previa: se muestran también las notas programadas y los borradores.';pb.style.cssText='background:#C2506E;color:#fff;text-align:center;font:600 13px Jost,sans-serif;padding:8px 16px';document.body.prepend(pb)}
