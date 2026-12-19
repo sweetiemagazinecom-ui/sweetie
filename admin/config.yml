@@ -136,6 +136,8 @@ collections:
     required: false
 - name: portada
   label: Armar la portada
+  editor:
+    preview: true
   files:
   - name: portada
     label: Portada de la revista
@@ -170,21 +172,32 @@ collections:
         display_fields:
         - title
     - name: side
-      label: 3. Lo último (columna de la derecha, hasta 7)
+      label: 3. Lo último (columna de la derecha, hasta 3 títulos)
       widget: list
-      max: 7
+      max: 3
       required: false
       hint: Arrastrá para cambiar el orden. Son solo títulos, sin foto.
       field: *nota_field
+    - name: card
+      label: 4. Nota con foto, abajo a la derecha
+      widget: relation
+      collection: notas
+      value_field: title
+      search_fields:
+      - title
+      display_fields:
+      - title
+      required: false
+      hint: Ocupa el resto de la columna de la derecha, debajo de Lo último. Tiene que tener imagen principal.
     - name: row
-      label: 4. Fila de notas con foto (hasta 4, debajo de todo lo anterior)
+      label: 5. Fila de notas con foto (hasta 4, debajo de todo lo anterior)
       widget: list
       max: 4
       required: false
       hint: Arrastrá para cambiar el orden.
       field: *nota_field
     - name: blocks
-      label: 5. Bloques extra (en el orden en que aparecen)
+      label: 6. Bloques extra (en el orden en que aparecen)
       label_singular: bloque
       widget: list
       required: false
