@@ -39,10 +39,14 @@ collections:
       label: Programadas (fecha futura)
       field: date
       gt: '{{today}}'
-    - name: destacadas
-      label: Destacadas en portada
-      field: featured
-      eq: true
+    - name: principales
+      label: Principales en portada
+      field: placement
+      eq: principal
+    - name: secundarias
+      label: Secundarias en portada
+      field: placement
+      eq: secundaria
   view_groups:
     groups:
     - name: seccion
@@ -134,10 +138,23 @@ collections:
     label: Link a la nota original
     widget: string
     required: false
+  - name: placement
+    label: Dónde va en la portada
+    widget: select
+    default: general
+    required: false
+    hint: 'Principal: la nota grande de arriba (si hay más de una, gana la más nueva). Secundaria: una de las 3 notas con foto debajo de la principal; necesita imagen principal. General: aparece en Lo último mientras tenga menos de un mes.'
+    options:
+    - label: Principal (la nota grande de cabecera)
+      value: principal
+    - label: Secundaria (con foto, debajo de la principal)
+      value: secundaria
+    - label: General (en Lo último, hasta un mes)
+      value: general
   - name: featured
-    label: Destacar en la portada
-    widget: boolean
+    widget: hidden
     default: false
+    required: false
 - name: links
   label: Diccionario de links
   label_singular: Link
