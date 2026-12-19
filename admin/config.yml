@@ -39,14 +39,6 @@ collections:
       label: Programadas (fecha futura)
       field: date
       gt: '{{today}}'
-    - name: principales
-      label: Principales en portada
-      field: placement
-      eq: principal
-    - name: secundarias
-      label: Secundarias en portada
-      field: placement
-      eq: secundaria
   view_groups:
     groups:
     - name: seccion
@@ -138,23 +130,98 @@ collections:
     label: Link a la nota original
     widget: string
     required: false
-  - name: placement
-    label: Dónde va en la portada
-    widget: select
-    default: general
-    required: false
-    hint: 'Principal: la nota grande de arriba (si hay más de una, gana la más nueva). Secundaria: una de las 3 notas con foto debajo de la principal; necesita imagen principal. General: aparece en Lo último mientras tenga menos de un mes.'
-    options:
-    - label: Principal (la nota grande de cabecera)
-      value: principal
-    - label: Secundaria (con foto, debajo de la principal)
-      value: secundaria
-    - label: General (en Lo último, hasta un mes)
-      value: general
   - name: featured
     widget: hidden
     default: false
     required: false
+- name: portada
+  label: Armar la portada
+  files:
+  - name: portada
+    label: Portada de la revista
+    file: data/portada.json
+    format: json
+    fields:
+    - name: lead
+      label: 1. Nota principal (la grande de arriba)
+      widget: relation
+      collection: notas
+      value_field: title
+      search_fields:
+      - title
+      display_fields:
+      - title
+      required: false
+      hint: Escribí parte del título para buscarla. Si la dejás vacía, va la más reciente (o la que tenía el viejo "Destacar").
+    - name: secondary
+      label: 2. Notas con foto debajo de la principal (hasta 3)
+      widget: list
+      max: 3
+      required: false
+      hint: Arrastrá para cambiar el orden. Conviene que tengan imagen principal.
+      field: &nota_field
+        name: nota
+        label: Nota
+        widget: relation
+        collection: notas
+        value_field: title
+        search_fields:
+        - title
+        display_fields:
+        - title
+    - name: side
+      label: 3. Lo último (columna de la derecha, hasta 7)
+      widget: list
+      max: 7
+      required: false
+      hint: Arrastrá para cambiar el orden. Son solo títulos, sin foto.
+      field: *nota_field
+    - name: row
+      label: 4. Fila de notas con foto (hasta 4, debajo de todo lo anterior)
+      widget: list
+      max: 4
+      required: false
+      hint: Arrastrá para cambiar el orden.
+      field: *nota_field
+    - name: blocks
+      label: 5. Bloques extra (en el orden en que aparecen)
+      label_singular: bloque
+      widget: list
+      required: false
+      summary: '{{fields.title}}'
+      hint: Armá los bloques que quieras debajo de la fila anterior. Arrastrá los bloques para cambiar su orden.
+      fields:
+      - name: title
+        label: Título del bloque (por ejemplo Música)
+        widget: string
+        required: false
+      - name: style
+        label: Cómo se muestra
+        widget: select
+        default: grande
+        options:
+        - label: Una grande y dos más (hasta 3 notas)
+          value: grande
+        - label: Fila de notas con foto (hasta 4)
+          value: fila
+        - label: Lista con foto a la izquierda (hasta 6)
+          value: lista
+      - name: notes
+        label: Notas del bloque
+        widget: list
+        field: *nota_field
+    - name: autoFill
+      label: Completar solo los lugares vacíos
+      widget: boolean
+      default: true
+      required: false
+      hint: Prendido, lo que dejes vacío se completa con las notas más recientes (menos de un mes). Apagado, la portada muestra solo lo que elegiste.
+    - name: autoSections
+      label: Mostrar los bloques automáticos por sección
+      widget: boolean
+      default: true
+      required: false
+      hint: Prendido, debajo de tus bloques aparecen los bloques por sección (Actualidad, Música...) con las notas recientes. Apagalo si armás todo a mano.
 - name: links
   label: Diccionario de links
   label_singular: Link
