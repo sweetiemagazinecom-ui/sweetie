@@ -221,6 +221,11 @@ collections:
       label: TikTok de Sweetie
       widget: string
       required: false
+    - name: twitter
+      label: X (Twitter) de Sweetie
+      widget: string
+      required: false
+      hint: 'Pegá el link completo, por ejemplo: https://x.com/tuusuario'
     - name: playlist
       label: Playlist de Ponele Play (Spotify)
       widget: string
