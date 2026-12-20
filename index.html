@@ -59,6 +59,10 @@ button{font:inherit;color:inherit}
 .menu li a:hover{color:var(--link)}
 .menu li a[aria-current="page"]{border-bottom-color:var(--accent)}
 .menu li.pp a{color:var(--link)}
+/* secciones con color propio (se elige en Ajustes de la revista › Colores de las secciones) */
+.menu li a.cs,.menu li.pp a.cs{color:var(--sc)}
+.menu li a.cs:hover{color:var(--sc);opacity:.7}
+.menu li a.cs[aria-current="page"]{border-bottom-color:var(--sc)}
 /* último momento */
 .flash{border-bottom:1px solid var(--rule)}
 .flash .wrap{display:flex;align-items:center;gap:14px;min-height:42px;overflow:hidden}
@@ -95,15 +99,16 @@ a:hover .h{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .blockhead{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
 .blockhead::after{content:"";flex:1;height:1px;background:var(--rule-strong)}
 .blockhead a{order:2;font-size:12px;letter-spacing:.1em;color:var(--link);font-weight:600}
-.latest{margin:0;padding:0;list-style:none}
-.latest li{padding:14px 0;border-bottom:1px solid var(--rule)}
-.latest li:first-child{padding-top:0}
+/* Lo último: las notas se reparten parejas en el alto de la columna */
+.latest{margin:0;padding:0;list-style:none;flex:1;display:flex;flex-direction:column}
+.latest li{padding:14px 0;border-bottom:1px solid var(--rule);flex:1;display:flex;flex-direction:column;justify-content:center}
+.latest li>a{display:block}
 .latest time{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 .latest .h{font-size:19px;margin-top:4px}
-/* nota con foto abajo a la derecha: ocupa el resto de la columna, así no queda hueco */
-.scard{display:flex;flex-direction:column;flex:1;margin-top:14px}
-.scard .ph{flex:1;min-height:200px}
-.scard .ph img{position:absolute;inset:0;width:100%;height:100%}
+/* nota con foto abajo a la derecha: proporción normal, igual que las demás */
+.scard{display:block;margin-top:14px}
+.scard .ph{aspect-ratio:3/2}
+.scard .vol{margin-top:12px}
 .scard .h{font-size:19px}
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px;margin-top:36px;padding-top:24px;border-top:1px solid var(--rule)}
 .sec .row{margin-top:0;padding-top:0;border-top:0}
@@ -152,6 +157,7 @@ a:hover .h{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .sechead{padding-bottom:16px;margin-bottom:24px;border-bottom:3px double var(--rule-strong)}
 .sechead h1{margin:0;font-family:var(--head);font-weight:500;font-size:clamp(40px,6vw,64px);line-height:1}
 .sechead.pp h1{font-family:var(--logo);font-weight:400;color:var(--link)}
+.sechead.cs h1{color:var(--sc)}
 .sec .list .item{border-bottom:0;padding-top:0}
 .sec .list.multi .item{border-bottom:1px solid var(--rule);padding-top:20px}
 .sec .list.multi .item:first-child{padding-top:0}
@@ -186,6 +192,10 @@ a:hover .h{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .body figure.pic{margin:1.4em 0;width:fit-content;max-width:100%}
 .body figure.pic img{margin:0}
 .body figure.pic figcaption{line-height:1.4}
+/* videos subidos como archivo */
+.body figure.vid{margin:1.4em 0}
+.body figure.vid video{display:block;width:100%;max-height:80vh;background:#000}
+.body figure.vid figcaption{line-height:1.4}
 .embed{position:relative;margin:1.6em 0;aspect-ratio:16/9;background:var(--paper-2)}
 .embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .embed.v{aspect-ratio:9/16;max-width:340px;margin-inline:auto}
@@ -251,6 +261,8 @@ footer .legal{grid-column:1/-1;padding-top:16px;border-top:1px solid rgba(255,25
 .dlist a:hover{background:var(--paper-2);color:var(--link)}
 .dlist a[aria-current="page"]{border-left-color:var(--accent);background:var(--paper-2)}
 .dlist li.pp a{color:var(--link)}
+ul.dlist li a.cs,ul.dlist li a.cs:hover{color:var(--sc)}
+ul.dlist li a.cs[aria-current="page"]{border-left-color:var(--sc)}
 .dsoc{display:flex;flex-wrap:wrap;gap:8px 18px;padding:16px 24px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
 .dsoc a:hover{text-decoration:underline}
 @media (max-width:560px){.burger span{display:none}.burger{padding-right:10px}}
@@ -304,7 +316,7 @@ OneSignalDeferred.push(async function(O){
 <script>
 (function(){
 var DEF_SECS=['Actualidad','Música','Cine y series','Medios','Cultura','Ponele Play'];
-var DATA={name:'Sweetie',tagline:'',sections:DEF_SECS,articles:[],portada:{}};
+var DATA={name:'Sweetie',tagline:'',sections:DEF_SECS,articles:[],portada:{},sectionColors:[]};
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function slug(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)}
@@ -321,8 +333,12 @@ function embed(u){var m,src,cls='';u=String(u).replace(/&amp;/g,'&');
   else if(m=u.match(/open\.spotify\.com\/(?:intl-\w+\/)?(track|album|playlist|episode|show|artist)\/(\w+)/)){src='https://open.spotify.com/embed/'+m[1]+'/'+m[2];cls=' sp'+(/track|episode/.test(m[1])?' sm':'')}
   if(!src)return null;
   return '<div class="embed'+cls+'"><iframe src="'+esc(src)+'" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Contenido incrustado"></iframe></div>'}
+/* video subido como archivo (el botón "Video" del editor escribe {{video /uploads/archivo.mp4 | epígrafe}}) */
+function vid(src,cap){return '<figure class="vid"><video controls playsinline preload="metadata" src="'+esc(src)+'#t=0.1"></video>'+(cap?'<figcaption>'+cap+'</figcaption>':'')+'</figure>'}
 function md(t){t=String(t||'').replace(/https?:\/\/[^\s)\]<>"]+/g,function(u){return u.replace(/\\([_*~])/g,'$1')});var h;try{if(window.marked){h=marked.parse(t).replace(/<script[\s\S]*?<\/script>/gi,'').replace(/ on\w+="[^"]*"/gi,'')}}catch(e){}
   if(h==null)h=t.split(/\n\s*\n/).map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
+  h=h.replace(/<p>\s*\{\{video (\S+)(?: \| ([\s\S]*?))?\}\}\s*<\/p>/g,function(all,s,c){c=String(c||'').replace(/<[^>]+>/g,'').trim();return vid(s,c)});
+  h=h.replace(/<img[^>]*?src="([^"]+\.(?:mp4|webm|mov|m4v))"[^>]*>/gi,function(all,s){return vid(s,'')});
   h=h.replace(/<p>\s*(?:<a href="([^"]+)"[^>]*>[^<]*<\/a>|(https?:\/\/[^\s<]+))\s*<\/p>/g,function(all,a,b){return embed(a||b)||all});
   return h.replace(/<a href="(https?:\/\/[^"]+)"/g,'<a href="$1" target="_blank" rel="noopener"')}
 window.addEventListener('message',function(e){if(e.origin!=='https://platform.twitter.com')return;var d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}var r=d&&d['twttr.embed'];if(!r||r.method!=='twttr.private.resize'||!r.params||!r.params[0])return;var h=Math.ceil(r.params[0].height||0);if(!h)return;document.querySelectorAll('.embed.x iframe').forEach(function(f){if(f.contentWindow===e.source)f.parentNode.style.height=h+'px'})});
@@ -333,6 +349,9 @@ function cats(a){var x=a.also;x=Array.isArray(x)?x:String(x||'').split(',');retu
 function inSec(a,k){return cats(a).some(function(c){return slug(c)===k})}
 function sections(){var s=[];(DATA.sections&&DATA.sections.length?DATA.sections:DEF_SECS).forEach(function(x){x=String(x||'').trim();if(x&&!s.some(function(y){return slug(y)===slug(x)}))s.push(x)});sorted().forEach(function(a){cats(a).forEach(function(c){if(!s.some(function(x){return slug(x)===slug(c)}))s.push(c)})});return s}
 function isPP(c){return slug(c)==='ponele-play'}
+/* color propio de una sección (Ajustes de la revista › Colores de las secciones); solo se aceptan colores en formato #rrggbb */
+function secColor(s){var k=slug(s),c=(Array.isArray(DATA.sectionColors)?DATA.sectionColors:[]).filter(function(x){return x&&slug(x.section)===k})[0],v=c?String(c.color||'').trim():'';return /^#[0-9a-f]{3,8}$/i.test(v)?v:''}
+function csAttr(s){var c=secColor(s);return c?' class="cs" style="--sc:'+c+'"':''}
 function ph(a,eager){return a.image?'<div class="ph"><img src="'+esc(String(a.image).replace(/^\//,''))+'" alt="'+esc(a.imageAlt||'')+'"'+(eager?'':' loading="lazy"')+'></div>':'<div class="ph empty" aria-hidden="true"><span>Sweetie</span></div>'}
 function vol(a){return '<span class="vol'+(isPP(a.category)?' pp':'')+'">'+esc(a.kicker||a.category||'Nota')+'</span>'}
 function href(a){return '#nota-'+esc(a.id)}
@@ -350,7 +369,7 @@ function chrome(cur){
   var all=sections();
   var top=(Array.isArray(DATA.topSections)?DATA.topSections:String(DATA.topSections||'').split(',')).map(function(x){return String(x).trim()}).filter(Boolean);
   var topSecs=top.length?all.filter(function(s){return top.some(function(t){return slug(t)===slug(s)})}):all;
-  function item(s){var k=slug(s);return '<li'+(isPP(s)?' class="pp"':'')+'><a href="#seccion-'+k+'"'+(cur===k?' aria-current="page"':'')+'>'+esc(s)+'</a></li>'}
+  function item(s){var k=slug(s);return '<li'+(isPP(s)?' class="pp"':'')+'><a'+csAttr(s)+' href="#seccion-'+k+'"'+(cur===k?' aria-current="page"':'')+'>'+esc(s)+'</a></li>'}
   var home='<li><a href="#"'+(!cur?' aria-current="page"':'')+'>Portada</a></li>';
   $('secs').innerHTML=home+topSecs.map(item).join('');
   $('dsecs').innerHTML=home+all.map(item).join('');
@@ -438,8 +457,9 @@ function home(){
 function section(k){
   var name=sections().filter(function(s){return slug(s)===k})[0]||k;
   var list=sorted().filter(function(a){return inSec(a,k)});
+  var c=secColor(name);
   document.title=name+' · Sweetie';
-  var h='<header class="sechead'+(isPP(name)?' pp':'')+'"><h1>'+esc(name)+'</h1></header>';
+  var h='<header class="sechead'+(isPP(name)?' pp':'')+(c?' cs':'')+'"'+(c?' style="--sc:'+c+'"':'')+'><h1>'+esc(name)+'</h1></header>';
   h+=list.length?'<div class="list">'+list.map(listItem).join('')+'</div>':'<p class="none">Todavía no hay notas en esta sección.</p>';
   $('view').innerHTML=h;
 }
@@ -516,12 +536,12 @@ drawer.addEventListener('click',function(e){if(e.target.closest('a'))closeD()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeD()});
 var menu=$('menu');
 try{new IntersectionObserver(function(e){menu.classList.toggle('stuck',!e[0].isIntersecting)}).observe(document.querySelector('.mast'))}catch(e){}
-/* el link de X y el armado de la portada se leen directo de data/ajustes.json y data/portada.json */
+/* el link de X, los colores de las secciones y el armado de la portada se leen directo de data/ajustes.json y data/portada.json */
 function loadJSON(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})}
 var ajustesP=loadJSON('data/ajustes.json');
 var portadaP=loadJSON('data/portada.json');
 fetch('data/notas.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
-  return Promise.all([ajustesP,portadaP]).then(function(x){var s=x[0],p=x[1];d=d||{};if(s&&s.twitter&&!d.twitter)d.twitter=s.twitter;d.portada=p||{};return d})
+  return Promise.all([ajustesP,portadaP]).then(function(x){var s=x[0],p=x[1];d=d||{};if(s&&s.twitter&&!d.twitter)d.twitter=s.twitter;if(s&&Array.isArray(s.sectionColors))d.sectionColors=s.sectionColors;d.portada=p||{};return d})
 }).then(function(d){
   DATA=Object.assign(DATA,d||{});
   DATA.articles=(DATA.articles||[]).map(function(a,i){a.id=a.id||slug(a.title)||('nota-'+i);a.date=String(a.date||'').slice(0,10);var t=/^\d{1,2}:\d{2}$/.test(String(a.time||'').trim())?String(a.time).trim():'00:00';if(t.length===4)t='0'+t;a._at=Date.parse(a.date+'T'+t+':00-03:00')||0;return a});
