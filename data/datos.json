@@ -1,6 +1,40 @@
 {
-  "items": [],
+  "items": [
+    {
+      "titulo": "Britney Spears",
+      "respuesta": "Superó los 61 millones de oyentes mensuales en Spotify",
+      "detalle": "Con este logro supera a artistas como Sabrina Carpenter y Beyoncé",
+      "imagen": "/uploads/pasted-image-1797805357999.png",
+      "link": "https://open.spotify.com/artist/26dSoYclwsYLMAKD3tpOr4"
+    },
+    {
+      "titulo": "Dia Internacional de la Solidaridad",
+      "respuesta": "",
+      "detalle": "",
+      "imagen": "/uploads/pasted-image-1797805570107.png",
+      "link": ""
+    }
+  ],
   "cumpleTitulo": "Feliz cumpleaños",
   "cumpleBajada": "Hoy estas celebridades cumplen años",
-  "cumple": []
+  "cumple": [
+    {
+      "nombre": "Kylian Mbappé",
+      "rol": "Futbolista",
+      "imagen": "/uploads/pasted-image-1797805429823.png",
+      "link": ""
+    },
+    {
+      "nombre": "Jonah Hill",
+      "rol": "Actor",
+      "imagen": "/uploads/pasted-image-1797805463953.png",
+      "link": ""
+    },
+    {
+      "nombre": "Bob Morley",
+      "rol": "",
+      "imagen": "/uploads/pasted-image-1797805525553.png",
+      "link": ""
+    }
+  ]
 }
