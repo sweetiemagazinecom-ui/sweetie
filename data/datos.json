@@ -1,18 +1,30 @@
 {
-  "items": [
+  "grupos": [
     {
-      "titulo": "Britney Spears",
-      "respuesta": "Superó los 61 millones de oyentes mensuales en Spotify",
-      "detalle": "Con este logro supera a artistas como Sabrina Carpenter y Beyoncé",
-      "imagen": "/uploads/pasted-image-1797805357999.png",
-      "link": "https://open.spotify.com/artist/26dSoYclwsYLMAKD3tpOr4"
+      "titulo": "Entretenimiento",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Britney Spears",
+          "respuesta": "Superó los 61 millones de oyentes mensuales en Spotify",
+          "detalle": "Con este logro supera a artistas como Sabrina Carpenter y Beyoncé",
+          "imagen": "/uploads/pasted-image-1797805357999.png",
+          "link": "https://open.spotify.com/artist/26dSoYclwsYLMAKD3tpOr4"
+        }
+      ]
     },
     {
-      "titulo": "Dia Internacional de la Solidaridad",
-      "respuesta": "Hoy 20 de Diciembre se celebra el día mundial de la solidaridad humana",
-      "detalle": "",
-      "imagen": "/uploads/pasted-image-1797805570107.png",
-      "link": ""
+      "titulo": "Calendario",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Dia Internacional de la Solidaridad",
+          "respuesta": "",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1797805570107.png",
+          "link": ""
+        }
+      ]
     }
   ],
   "cumpleTitulo": "Feliz cumpleaños",
@@ -32,7 +44,7 @@
     },
     {
       "nombre": "Bob Morley",
-      "rol": "Actor Australiano",
+      "rol": "",
       "imagen": "/uploads/pasted-image-1797805525553.png",
       "link": ""
     }
