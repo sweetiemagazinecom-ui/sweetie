@@ -165,6 +165,30 @@ a:hover .h{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .list .item .ph{aspect-ratio:3/2}
 .list .item .h{font-size:26px}
 .none{padding:48px 0;text-align:center;color:var(--muted);font-family:var(--head);font-size:20px}
+/* sección Datos: casilleros editables */
+.datos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 48px;align-items:start}
+.datos.solo{grid-template-columns:1fr}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 32px}
+.dbox{display:flex;align-items:center;gap:18px;min-width:0}
+.dbox.noimg{grid-column:1/-1}
+.dimg{flex:none;width:112px;height:112px;border-radius:22px;overflow:hidden;background:var(--paper-2)}
+.dimg img{width:100%;height:100%;object-fit:cover}
+.dtxt{display:block;min-width:0}
+.dt{display:block;font-family:var(--head);font-weight:600;font-size:clamp(22px,2.6vw,30px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
+.dbox.noimg .dt{font-size:clamp(26px,3.2vw,38px)}
+.dr{display:block;margin-top:6px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.dd{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--ink-2)}
+a.dbox:hover .dt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.dbd{border-left:1px solid var(--rule);padding-left:32px}
+.dbh{margin:0;font-family:var(--head);font-weight:600;font-size:26px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase}
+.dbs{margin:6px 0 0;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.dbd ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px}
+.dbox.sm{gap:14px}
+.dbox.sm .dimg{width:64px;height:64px;border-radius:16px}
+.dbox.sm .dt{font-size:17px;letter-spacing:.03em}
+.dbox.sm .dr{font-size:12px;margin-top:4px}
+@media (max-width:900px){.datos{grid-template-columns:1fr}.dbd{border-left:0;padding-left:0;margin-top:40px}}
+@media (max-width:560px){.dgrid{grid-template-columns:1fr}.dimg{width:88px;height:88px;border-radius:18px}}
 /* nota */
 .art{max-width:760px;margin:0 auto}
 .crumb{font-size:13px;color:var(--muted)}
@@ -454,13 +478,40 @@ function home(){
   document.querySelectorAll('.pp-band,.co-band').forEach(function(b){b.remove()});
   v.insertAdjacentHTML('afterend',ppBand([])+coBand());
 }
+/* ---- sección Datos: casilleros editables (panel: "Datos de la revista" › data/datos.json) ---- */
+function dLink(u){u=String(u||'').trim();return /^https?:\/\//.test(u)?u:''}
+function dBox(it,sm){
+  var img=String(it.imagen||'').trim(),u=dLink(it.link);
+  var t=it.titulo||it.nombre||'',r=it.respuesta||it.rol||'';
+  var inner=(img?'<span class="dimg"><img src="'+esc(img.replace(/^\//,''))+'" alt="'+esc(t)+'" loading="lazy"></span>':'')+
+    '<span class="dtxt"><b class="dt">'+esc(t)+'</b>'+(r?'<span class="dr">'+esc(r)+'</span>':'')+(it.detalle?'<span class="dd">'+esc(it.detalle)+'</span>':'')+'</span>';
+  var cls='dbox'+(sm?' sm':'')+(img?'':' noimg');
+  return u?'<a class="'+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="'+cls+'">'+inner+'</div>';
+}
+function datosHTML(){
+  var D=DATA.datos||{};
+  var items=(Array.isArray(D.items)?D.items:[]).filter(function(i){return i&&(i.titulo||i.respuesta)});
+  var bd=(Array.isArray(D.cumple)?D.cumple:[]).filter(function(p){return p&&p.nombre});
+  if(!items.length&&!bd.length)return '';
+  var h='<div class="datos'+(bd.length&&items.length?'':' solo')+'">';
+  if(items.length)h+='<div class="dgrid">'+items.map(function(i){return dBox(i,false)}).join('')+'</div>';
+  if(bd.length)h+='<aside class="dbd"><h2 class="dbh">'+esc(D.cumpleTitulo||'Feliz cumpleaños')+'</h2>'+(D.cumpleBajada?'<p class="dbs">'+esc(D.cumpleBajada)+'</p>':'')+
+    '<ul>'+bd.map(function(p){return '<li>'+dBox(p,true)+'</li>'}).join('')+'</ul></aside>';
+  return h+'</div>';
+}
 function section(k){
   var name=sections().filter(function(s){return slug(s)===k})[0]||k;
   var list=sorted().filter(function(a){return inSec(a,k)});
   var c=secColor(name);
   document.title=name+' · Sweetie';
   var h='<header class="sechead'+(isPP(name)?' pp':'')+(c?' cs':'')+'"'+(c?' style="--sc:'+c+'"':'')+'><h1>'+esc(name)+'</h1></header>';
-  h+=list.length?'<div class="list">'+list.map(listItem).join('')+'</div>':'<p class="none">Todavía no hay notas en esta sección.</p>';
+  if(k==='datos'){
+    var dh=datosHTML();
+    h+=dh||'<p class="none">Muy pronto, los datos del momento.</p>';
+    if(list.length)h+='<section class="sec"><h2 class="blockhead">Notas</h2><div class="list">'+list.map(listItem).join('')+'</div></section>';
+  }else{
+    h+=list.length?'<div class="list">'+list.map(listItem).join('')+'</div>':'<p class="none">Todavía no hay notas en esta sección.</p>';
+  }
   $('view').innerHTML=h;
 }
 /* epígrafes: el campo "Title" de cada imagen del texto se muestra debajo de la foto */
@@ -539,9 +590,10 @@ try{new IntersectionObserver(function(e){menu.classList.toggle('stuck',!e[0].isI
 /* el link de X, los colores de las secciones y el armado de la portada se leen directo de data/ajustes.json y data/portada.json */
 function loadJSON(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})}
 var ajustesP=loadJSON('data/ajustes.json');
+var datosP=loadJSON('data/datos.json');
 var portadaP=loadJSON('data/portada.json');
 fetch('data/notas.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
-  return Promise.all([ajustesP,portadaP]).then(function(x){var s=x[0],p=x[1];d=d||{};if(s&&s.twitter&&!d.twitter)d.twitter=s.twitter;if(s&&Array.isArray(s.sectionColors))d.sectionColors=s.sectionColors;d.portada=p||{};return d})
+  return Promise.all([ajustesP,portadaP,datosP]).then(function(x){var s=x[0],p=x[1];d=d||{};if(s&&s.twitter&&!d.twitter)d.twitter=s.twitter;if(s&&Array.isArray(s.sectionColors))d.sectionColors=s.sectionColors;d.portada=p||{};d.datos=x[2]||{};return d})
 }).then(function(d){
   DATA=Object.assign(DATA,d||{});
   DATA.articles=(DATA.articles||[]).map(function(a,i){a.id=a.id||slug(a.title)||('nota-'+i);a.date=String(a.date||'').slice(0,10);var t=/^\d{1,2}:\d{2}$/.test(String(a.time||'').trim())?String(a.time).trim():'00:00';if(t.length===4)t='0'+t;a._at=Date.parse(a.date+'T'+t+':00-03:00')||0;return a});
