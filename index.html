@@ -167,17 +167,19 @@ a:hover .h{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .none{padding:48px 0;text-align:center;color:var(--muted);font-family:var(--head);font-size:20px}
 /* sección Datos: casilleros editables */
 .datos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 48px;align-items:start}
+.dleft{min-width:0}
 .datos.solo{grid-template-columns:1fr}
-.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 32px}
+.dgrp+.dgrp{margin-top:44px}
+.dgh{margin:0 0 18px;font-family:var(--head);font-weight:600;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 32px}
+.dgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dbox{display:flex;align-items:center;gap:18px;min-width:0}
-.dbox.noimg{grid-column:1/-1}
-.dimg{flex:none;width:112px;height:112px;border-radius:22px;overflow:hidden;background:var(--paper-2)}
+.dimg{flex:none;width:96px;height:96px;border-radius:20px;overflow:hidden;background:var(--paper-2)}
 .dimg img{width:100%;height:100%;object-fit:cover}
 .dtxt{display:block;min-width:0}
-.dt{display:block;font-family:var(--head);font-weight:600;font-size:clamp(22px,2.6vw,30px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
-.dbox.noimg .dt{font-size:clamp(26px,3.2vw,38px)}
-.dr{display:block;margin-top:6px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
-.dd{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--ink-2)}
+.dt{display:block;font-family:var(--head);font-weight:600;font-size:clamp(18px,2vw,22px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
+.dr{display:block;margin-top:6px;overflow-wrap:anywhere;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.dd{display:block;margin-top:4px;white-space:pre-line;font-size:14px;line-height:1.4;color:var(--ink-2)}
 a.dbox:hover .dt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .dbd{border-left:1px solid var(--rule);padding-left:32px}
 .dbh{margin:0;font-family:var(--head);font-weight:600;font-size:26px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase}
@@ -188,7 +190,8 @@ a.dbox:hover .dt{text-decoration:underline;text-decoration-thickness:1px;text-un
 .dbox.sm .dt{font-size:17px;letter-spacing:.03em}
 .dbox.sm .dr{font-size:12px;margin-top:4px}
 @media (max-width:900px){.datos{grid-template-columns:1fr}.dbd{border-left:0;padding-left:0;margin-top:40px}}
-@media (max-width:560px){.dgrid{grid-template-columns:1fr}.dimg{width:88px;height:88px;border-radius:18px}}
+@media (max-width:560px){.dgrid.c2{grid-template-columns:1fr}.dimg{width:80px;height:80px;border-radius:16px}}
+.dt+.dr{margin-top:6px}.dbox .dr:first-child{margin-top:0}
 /* nota */
 .art{max-width:760px;margin:0 auto}
 .crumb{font-size:13px;color:var(--muted)}
@@ -490,11 +493,14 @@ function dBox(it,sm){
 }
 function datosHTML(){
   var D=DATA.datos||{};
-  var items=(Array.isArray(D.items)?D.items:[]).filter(function(i){return i&&(i.titulo||i.respuesta)});
+  function clean(a){return (Array.isArray(a)?a:[]).filter(function(i){return i&&(i.titulo||i.respuesta||i.detalle)})}
+  var groups=[];
+  var loose=clean(D.items);if(loose.length)groups.push({titulo:'',columnas:'1',items:loose});
+  (Array.isArray(D.grupos)?D.grupos:[]).forEach(function(g){if(!g)return;var it=clean(g.items);if(it.length)groups.push({titulo:g.titulo||'',columnas:String(g.columnas||'1'),items:it})});
   var bd=(Array.isArray(D.cumple)?D.cumple:[]).filter(function(p){return p&&p.nombre});
-  if(!items.length&&!bd.length)return '';
-  var h='<div class="datos'+(bd.length&&items.length?'':' solo')+'">';
-  if(items.length)h+='<div class="dgrid">'+items.map(function(i){return dBox(i,false)}).join('')+'</div>';
+  if(!groups.length&&!bd.length)return '';
+  var h='<div class="datos'+(bd.length&&groups.length?'':' solo')+'">';
+  if(groups.length)h+='<div class="dleft">'+groups.map(function(g){return '<section class="dgrp">'+(g.titulo?'<h2 class="dgh">'+esc(g.titulo)+'</h2>':'')+'<div class="dgrid'+(g.columnas==='2'?' c2':'')+'">'+g.items.map(function(i){return dBox(i,false)}).join('')+'</div></section>'}).join('')+'</div>';
   if(bd.length)h+='<aside class="dbd"><h2 class="dbh">'+esc(D.cumpleTitulo||'Feliz cumpleaños')+'</h2>'+(D.cumpleBajada?'<p class="dbs">'+esc(D.cumpleBajada)+'</p>':'')+
     '<ul>'+bd.map(function(p){return '<li>'+dBox(p,true)+'</li>'}).join('')+'</ul></aside>';
   return h+'</div>';
