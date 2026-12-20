@@ -189,20 +189,13 @@ collections:
       - title
       required: false
       hint: Ocupa el resto de la columna de la derecha, debajo de Lo último. Tiene que tener imagen principal.
-    - name: row
-      label: 5. Fila de notas con foto (hasta 4, debajo de todo lo anterior)
-      widget: list
-      max: 4
-      required: false
-      hint: Arrastrá para cambiar el orden.
-      field: *nota_field
     - name: blocks
-      label: 6. Bloques extra (en el orden en que aparecen)
+      label: 5. Bloques extra (en el orden en que aparecen)
       label_singular: bloque
       widget: list
       required: false
       summary: '{{fields.title}}'
-      hint: Armá los bloques que quieras debajo de la fila anterior. Arrastrá los bloques para cambiar su orden.
+      hint: Armá los bloques que quieras debajo de la portada. Arrastrá los bloques para cambiar su orden.
       fields:
       - name: title
         label: Título del bloque (por ejemplo Música)

@@ -53,7 +53,7 @@
       var below = take(pick(P.secondary), 3);
       var side = take(pick(P.side), 3);
       var cardSel = take(pick(P.card), 1);
-      var more = take(pick(P.row), 4);
+      var more = [];
       var custom = (Array.isArray(P.blocks) ? P.blocks : []).map(function (b) {
         b = b || {};
         var max = b.style === 'fila' ? 4 : (b.style === 'lista' ? 6 : 3);
@@ -66,7 +66,7 @@
             if (a.length < max && used.indexOf(n) < 0 && (!needImg || n.image)) { a.push(n); used.push(n); auto[n.id] = true; }
           });
         };
-        fillTo(side, 3, false); fillTo(cardSel, 1, true); fillTo(below, 3, true); fillTo(more, 4, false);
+        fillTo(side, 3, false); fillTo(cardSel, 1, true); fillTo(below, 3, true);
       }
       return { lead: lead, below: below, side: side, card: cardSel[0] || null, more: more, custom: custom, auto: auto, missing: missing, autoSections: P.autoSections !== false };
     }
