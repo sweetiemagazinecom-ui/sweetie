@@ -18,9 +18,39 @@ collections:
   summary: '{{title}}'
   thumbnail: image
   sortable_fields:
-  - date
-  - title
-  - category
+  - field: date
+    label: Fecha
+    default_sort: desc
+  - field: title
+    label: Título
+  - field: category
+    label: Sección
+  view_filters:
+    filters:
+    - name: publicadas
+      label: Publicadas
+      field: draft
+      ne: true
+    - name: borradores
+      label: Borradores
+      field: draft
+      eq: true
+    - name: programadas
+      label: Programadas (fecha futura)
+      field: date
+      gt: '{{today}}'
+  view_groups:
+    groups:
+    - name: seccion
+      label: Sección
+      field: category
+    - name: mes
+      label: Mes
+      field: date
+      pattern: \d{4}-\d{2}
+    - name: estado
+      label: Borrador / publicada
+      field: draft
   fields:
   - name: kicker
     label: Volanta
@@ -218,7 +248,9 @@ collections:
   summary: '{{name}}'
   thumbnail: false
   sortable_fields:
-  - name
+  - field: name
+    label: Nombre
+    default_sort: asc
   description: Cada nombre se convierte solo en link la primera vez que aparece en una nota.
   fields:
   - name: name
