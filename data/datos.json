@@ -1,10 +1,7 @@
 {
-  "colorTitulos": "#8F5F9C",
-  "colorRespuestas": "#205C8A",
   "grupos": [
     {
       "titulo": "Entretenimiento",
-      "ubicacion": "izquierda",
       "columnas": "1",
       "items": [
         {
@@ -21,21 +18,22 @@
           "imagen": "/uploads/pasted-image-1797806672316.png",
           "link": ""
         }
-      ]
+      ],
+      "ubicacion": "izquierda"
     },
     {
       "titulo": "Calendario",
-      "ubicacion": "izquierda",
       "columnas": "1",
       "items": [
         {
           "titulo": "Dia Internacional de la Solidaridad",
-          "respuesta": "",
+          "respuesta": "Hoy 20 de diciembre se conmemora el día de la solidaridad humana",
           "detalle": "",
           "imagen": "/uploads/pasted-image-1797805570107.png",
           "link": ""
         }
-      ]
+      ],
+      "ubicacion": "izquierda"
     }
   ],
   "cumpleTitulo": "Feliz cumpleaños",
@@ -59,5 +57,7 @@
       "imagen": "/uploads/pasted-image-1797805525553.png",
       "link": ""
     }
-  ]
+  ],
+  "colorRespuestas": "#205C8A",
+  "colorTitulos": "#8F5F9C"
 }
