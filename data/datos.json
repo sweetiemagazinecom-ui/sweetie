@@ -1,7 +1,10 @@
 {
+  "colorTitulos": "#8F5F9C",
+  "colorRespuestas": "#205C8A",
   "grupos": [
     {
       "titulo": "Entretenimiento",
+      "ubicacion": "izquierda",
       "columnas": "1",
       "items": [
         {
@@ -22,6 +25,7 @@
     },
     {
       "titulo": "Calendario",
+      "ubicacion": "izquierda",
       "columnas": "1",
       "items": [
         {
@@ -54,29 +58,6 @@
       "rol": "",
       "imagen": "/uploads/pasted-image-1797805525553.png",
       "link": ""
-    }
-  ],
-  "items": [
-    {
-      "detalle": "Con este logró supera a artistas como Sabrina Carpenter y Beyoncé",
-      "imagen": "/uploads/pasted-image-1797805357999.png",
-      "link": "https://open.spotify.com/artist/26dSoYclwsYLMAKD3tpOr4",
-      "respuesta": "La artista superó los 61 millones de oyentes mensuales en Spotify",
-      "titulo": "Britney Spears"
-    },
-    {
-      "detalle": "",
-      "imagen": "/uploads/pasted-image-1797806322801.png",
-      "link": "",
-      "respuesta": "Hoy 20 de diciembre se conmemora el día mundial de la solidaridad humana",
-      "titulo": "Dia Mundial de la Solidaridad"
-    },
-    {
-      "detalle": "",
-      "imagen": "/uploads/pasted-image-1797806371207.png",
-      "link": "",
-      "respuesta": "Las artistas habrían reservado estadios en Estados Unidos para iniciar su gira en 2027 y 2028",
-      "titulo": "Beyoncé, Adele, Taylor y Rihanna"
     }
   ]
 }
