@@ -369,6 +369,74 @@ collections:
       label: 'Cornelia: link al último programa'
       widget: string
       required: false
+- name: datos
+  label: Datos de la revista
+  files:
+  - name: datos
+    label: Casilleros de la sección Datos y cumpleaños
+    file: data/datos.json
+    format: json
+    fields:
+    - name: items
+      label: Casilleros
+      label_singular: casillero
+      widget: list
+      required: false
+      summary: '{{fields.titulo}} · {{fields.respuesta}}'
+      hint: Cada casillero tiene un título y una respuesta. Podés agregar, borrar y arrastrar para cambiar el orden. Todo es opcional salvo el título.
+      fields:
+      - name: titulo
+        label: Título del casillero (por ejemplo Canción más escuchada en Argentina)
+        widget: string
+      - name: respuesta
+        label: Respuesta (por ejemplo Fresa de Tini)
+        widget: string
+        required: false
+      - name: detalle
+        label: Detalle (opcional, una línea más abajo)
+        widget: string
+        required: false
+      - name: imagen
+        label: Imagen (opcional)
+        widget: image
+        required: false
+      - name: link
+        label: Link (opcional, para que el casillero lleve a otra página)
+        widget: string
+        required: false
+    - name: cumpleTitulo
+      label: Cumpleaños - título del bloque
+      widget: string
+      default: Feliz cumpleaños
+      required: false
+    - name: cumpleBajada
+      label: Cumpleaños - frase debajo del título
+      widget: string
+      default: Hoy estas celebridades cumplen años
+      required: false
+    - name: cumple
+      label: Cumpleaños - lista de personas
+      label_singular: persona
+      widget: list
+      required: false
+      summary: '{{fields.nombre}}'
+      hint: Si dejás la lista vacía, el bloque de cumpleaños no se muestra.
+      fields:
+      - name: nombre
+        label: Nombre
+        widget: string
+      - name: rol
+        label: Profesión o dato (por ejemplo Actor)
+        widget: string
+        required: false
+      - name: imagen
+        label: Foto (opcional)
+        widget: image
+        required: false
+      - name: link
+        label: Link (opcional)
+        widget: string
+        required: false
 slug:
   encoding: ascii
   clean_accents: true
