@@ -377,33 +377,55 @@ collections:
     file: data/datos.json
     format: json
     fields:
-    - name: items
-      label: Casilleros
-      label_singular: casillero
+    - name: grupos
+      label: Secciones de datos
+      label_singular: sección
       widget: list
       required: false
-      summary: '{{fields.titulo}} · {{fields.respuesta}}'
-      hint: Cada casillero tiene un título y una respuesta. Podés agregar, borrar y arrastrar para cambiar el orden. Todo es opcional salvo el título.
+      summary: '{{fields.titulo}}'
+      hint: Cada sección tiene un título en rosa (por ejemplo Entretenimiento, Calendario o Efemérides) y adentro sus casilleros. Podés agregar, borrar y arrastrar para cambiar el orden.
       fields:
       - name: titulo
-        label: Título del casillero (por ejemplo Canción más escuchada en Argentina)
-        widget: string
-      - name: respuesta
-        label: Respuesta (por ejemplo Fresa de Tini)
+        label: Título de la sección (por ejemplo Entretenimiento)
         widget: string
         required: false
-      - name: detalle
-        label: Detalle (opcional, una línea más abajo)
-        widget: string
+      - name: columnas
+        label: Cómo se acomodan los casilleros
+        widget: select
+        default: '1'
+        options:
+        - label: En una columna (uno debajo del otro)
+          value: '1'
+        - label: En dos columnas
+          value: '2'
+      - name: items
+        label: Casilleros de esta sección
+        label_singular: casillero
+        widget: list
         required: false
-      - name: imagen
-        label: Imagen (opcional)
-        widget: image
-        required: false
-      - name: link
-        label: Link (opcional, para que el casillero lleve a otra página)
-        widget: string
-        required: false
+        summary: '{{fields.titulo}} · {{fields.respuesta}}'
+        hint: Todo es opcional. Podés poner solo una línea de texto, o título, respuesta, imagen y link.
+        fields:
+        - name: titulo
+          label: Título del casillero (por ejemplo Película más comentada)
+          widget: string
+          required: false
+        - name: respuesta
+          label: Respuesta (por ejemplo En nombre de otro)
+          widget: string
+          required: false
+        - name: detalle
+          label: Detalle (opcional, texto más largo)
+          widget: text
+          required: false
+        - name: imagen
+          label: Imagen (opcional)
+          widget: image
+          required: false
+        - name: link
+          label: Link (opcional, para que el casillero lleve a otra página)
+          widget: string
+          required: false
     - name: cumpleTitulo
       label: Cumpleaños - título del bloque
       widget: string
