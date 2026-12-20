@@ -29,7 +29,12 @@
     "Perfiles",
     "Datos"
   ],
-  "sectionColors": [],
+  "sectionColors": [
+    {
+      "section": "Datos",
+      "color": "#D6457F"
+    }
+  ],
   "instagram": "https://www.instagram.com/sweetiemagazine?evlk=MWJza3c0b3F3NWhxYw==",
   "tiktok": "",
   "twitter": "https://x.com/SweetieMagazine",
