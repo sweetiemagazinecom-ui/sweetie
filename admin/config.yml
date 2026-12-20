@@ -293,6 +293,27 @@ collections:
       multiple: true
       required: false
       hint: Elegí cuáles se ven en la barra de arriba. Si no elegís ninguna, se ven todas. Todas aparecen siempre en el menú lateral.
+    - name: sectionColors
+      label: Colores de las secciones
+      label_singular: color
+      widget: list
+      required: false
+      summary: '{{fields.section}}'
+      hint: Opcional. Elegí qué secciones se ven con un color propio en el menú (por ejemplo una en rosa). Las que no estén acá se ven con el color de siempre.
+      fields:
+      - name: section
+        label: Sección
+        widget: relation
+        collection: ajustes
+        file: ajustes
+        value_field: sections.*
+        search_fields: *id001
+        display_fields: *id002
+      - name: color
+        label: Color
+        widget: color
+        default: '#D6457F'
+        allowInput: true
     - name: instagram
       label: Instagram de Sweetie
       widget: string
