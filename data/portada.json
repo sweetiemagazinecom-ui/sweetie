@@ -11,11 +11,11 @@
     "\"Mi mayor deseo es poder tener un encuentro cara a cara con Del Valle\"."
   ],
   "card": "Hailey Bieber: ¿Más que la cara de Rhode Beauty?",
+  "blocks": [],
+  "autoFill": true,
+  "autoSections": false,
   "row": [
     "La noticia que sacude al mundo del espectáculo",
     "\"Mi mayor deseo es poder tener un encuentro cara a cara con Del Valle\"."
-  ],
-  "blocks": [],
-  "autoFill": true,
-  "autoSections": true
+  ]
 }
