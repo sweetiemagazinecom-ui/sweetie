@@ -459,13 +459,13 @@ function home(){
   var below=take(pick(P.secondary),3);
   var side=take(pick(P.side),3);
   var cardSel=take(pick(P.card),1);
-  var more=take(pick(P.row),4);
+  var more=[];
   var custom=(Array.isArray(P.blocks)?P.blocks:[]).map(function(b){b=b||{};var max=b.style==='fila'?4:(b.style==='lista'?6:3);return {b:b,items:take(pick(b.notes),max)}}).filter(function(x){return x.items.length});
   /* 2) los lugares que quedaron vacíos se completan con las notas más recientes (menos de un mes) */
   if(fill){
     var pool=news.filter(function(a){return recent(a)&&used.indexOf(a)<0});
     var fillTo=function(arr,max,needImg){pool.forEach(function(a){if(arr.length<max&&used.indexOf(a)<0&&(!needImg||a.image)){arr.push(a);used.push(a)}})};
-    fillTo(side,3,false);fillTo(cardSel,1,true);fillTo(below,3,true);fillTo(more,4,false);
+    fillTo(side,3,false);fillTo(cardSel,1,true);fillTo(below,3,true);
   }
   var sc=cardSel[0];
   var h='<div class="front"><div class="lcol"><a class="lead" href="'+href(lead)+'">'+ph(lead,true)+vol(lead)+'<h2 class="h">'+esc(lead.title)+'</h2>'+(lead.dek?'<p class="dek">'+esc(lead.dek)+'</p>':'')+'<div class="meta">Por '+esc(lead.author||'Julieta Ochoa')+' · '+esc(fdate(lead.date))+'</div></a>'+
