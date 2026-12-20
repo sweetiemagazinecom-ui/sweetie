@@ -359,3 +359,61 @@
     if (window.console) console.error('Botón de video:', e);
   }
 })();
+
+/* ---------- 5) Vista previa de "Datos de la revista" (se ve como queda en la revista) ---------- */
+(function () {
+  try {
+    if (!window.CMS || !window.h || !window.createClass) return;
+    var h = window.h, createClass = window.createClass, CMS = window.CMS;
+    function s(v) { return v == null ? '' : String(v); }
+    function ok(v) { v = s(v).trim(); return /^#[0-9a-f]{3,8}$/i.test(v) ? v : ''; }
+    function src(v) { v = s(v).trim(); if (!v) return ''; if (/^(https?:|data:|blob:)/.test(v)) return v; return window.location.origin + '/' + v.replace(/^\//, ''); }
+    function clean(a) { return (Array.isArray(a) ? a : []).filter(function (i) { return i && (i.titulo || i.respuesta || i.detalle); }); }
+    function box(it, sm, k) {
+      var im = src(it.imagen), t = it.titulo || it.nombre || '', r = it.respuesta || it.rol || '';
+      return h('div', { className: 'dbox' + (sm ? ' sm' : '') + (im ? '' : ' noimg'), key: k },
+        im ? h('span', { className: 'dimg' }, h('img', { src: im, alt: '' })) : null,
+        h('span', { className: 'dtxt' }, h('b', { className: 'dt' }, t), r ? h('span', { className: 'dr' }, r) : null, it.detalle ? h('span', { className: 'dd' }, it.detalle) : null));
+    }
+    function group(g, sm, k) {
+      return h('section', { className: 'dgrp', key: k },
+        g.titulo ? h('h2', { className: 'dgh', style: g.color ? { color: g.color } : null }, g.titulo) : null,
+        h('div', { className: 'dgrid' + (!sm && (g.columnas === '2' || g.columnas === '3') ? ' c' + g.columnas : '') },
+          g.items.map(function (i, n) { return box(i, sm, 'i' + n); })));
+    }
+    var DatosPreview = createClass({
+      render: function () {
+        var D = this.props.entry.get('data').toJS();
+        var G = { izq: [], der: [], fin: [] };
+        (Array.isArray(D.grupos) ? D.grupos : []).forEach(function (g) {
+          if (!g) return; var it = clean(g.items); if (!it.length) return;
+          var u = s(g.ubicacion || 'izquierda'), k = u === 'derecha' ? 'der' : (u === 'final' ? 'fin' : 'izq');
+          G[k].push({ titulo: g.titulo || '', columnas: s(g.columnas || '1'), color: ok(g.color), items: it });
+        });
+        var bd = (Array.isArray(D.cumple) ? D.cumple : []).filter(function (p) { return p && p.nombre; });
+        var side = bd.length || G.der.length;
+        var bar = h('div', { className: 'pvbar' }, 'Vista previa de Datos, tal como se ve en la revista.');
+        if (!G.izq.length && !side && !G.fin.length) return h('div', { className: 'pvroot' }, bar, h('div', { className: 'pvbar' }, 'Todavía no hay casilleros para mostrar.'));
+        var tc = ok(D.colorTitulos) || '#8F5F9C', rc = ok(D.colorRespuestas) || '#205C8A';
+        var w = window.innerWidth, pane = w < 900 ? w : (w - 250) / 2;
+        var scale = Math.max(0.3, Math.min(0.8, (pane - 24) / 1200));
+        var kids = [];
+        if (G.izq.length) kids.push(h('div', { className: 'dleft', key: 'l' }, G.izq.map(function (g, n) { return group(g, false, 'l' + n); })));
+        if (side) kids.push(h('aside', { className: 'dbd', key: 'r' },
+          bd.length ? h('h2', { className: 'dbh' }, D.cumpleTitulo || 'Feliz cumpleaños') : null,
+          bd.length && D.cumpleBajada ? h('p', { className: 'dbs' }, D.cumpleBajada) : null,
+          bd.length ? h('ul', null, bd.map(function (p, n) { return h('li', { key: 'p' + n }, box(p, true, 'b' + n)); })) : null,
+          G.der.map(function (g, n) { return group(g, true, 'r' + n); })));
+        if (G.fin.length) kids.push(h('div', { className: 'dfull', key: 'f' }, G.fin.map(function (g, n) { return group(g, false, 'f' + n); })));
+        var vars = {}; vars['--dtc'] = tc; vars['--drc'] = rc;
+        return h('div', { className: 'pvroot' }, bar,
+          h('div', { className: 'pvc', style: { zoom: scale } },
+            h('div', { className: 'datos' + (!G.izq.length ? ' noleft' : (side ? '' : ' solo')), style: vars }, kids)));
+      }
+    });
+    CMS.registerPreviewStyle('.datos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 48px;align-items:start}.dleft{min-width:0}.datos.solo,.datos.noleft{grid-template-columns:1fr}.dbd .dgrp{margin-top:34px}.dbd .dgh{font-size:24px;margin-bottom:14px}.dfull{grid-column:1/-1;margin-top:48px;padding-top:32px;border-top:1px solid var(--rule)}.dfull .dgrp+.dgrp{margin-top:36px}.dgrp+.dgrp{margin-top:44px}.dgh{margin:0 0 18px;font-family:var(--head);font-weight:600;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;color:var(--dtc,var(--link))}.dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 32px}.dgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.dbox{display:flex;align-items:center;gap:18px;min-width:0}.dimg{flex:none;width:96px;height:96px;border-radius:20px;overflow:hidden;background:var(--paper-2)}.dimg img{width:100%;height:100%;object-fit:cover}.dtxt{display:block;min-width:0}.dt{display:block;font-family:var(--head);font-weight:600;font-size:clamp(18px,2vw,22px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}.dr{display:block;margin-top:6px;overflow-wrap:anywhere;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--drc,var(--accent))}.dd{display:block;margin-top:4px;white-space:pre-line;font-size:14px;line-height:1.4;color:var(--ink-2)}a.dbox:hover .dt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.dbd{border-left:1px solid var(--rule);padding-left:32px}.dbh{margin:0;font-family:var(--head);font-weight:600;font-size:26px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase}.dbs{margin:6px 0 0;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--drc,var(--accent))}.dbd ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px}.dbox.sm{gap:14px}.dbox.sm .dimg{width:64px;height:64px;border-radius:16px}.dbox.sm .dt{font-size:17px;letter-spacing:.03em}.dbox.sm .dr{font-size:12px;margin-top:4px}.dt+.dr{margin-top:6px}.dbox .dr:first-child{margin-top:0}', { raw: true });
+    CMS.registerPreviewTemplate('datos', DatosPreview);
+  } catch (e) {
+    if (window.console) console.error('Vista previa de Datos:', e);
+  }
+})();

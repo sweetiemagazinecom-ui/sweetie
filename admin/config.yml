@@ -371,12 +371,28 @@ collections:
       required: false
 - name: datos
   label: Datos de la revista
+  editor:
+    preview: true
   files:
   - name: datos
     label: Casilleros de la sección Datos y cumpleaños
     file: data/datos.json
     format: json
     fields:
+    - name: colorTitulos
+      label: Color de los títulos de cada sección
+      widget: color
+      default: '#8F5F9C'
+      allowInput: true
+      required: false
+      hint: 'Colores de la marca: #DAC7F4 (lila claro), #2A97AD (turquesa), #205C8A (azul oscuro), #0A63B5 (azul), #EB6ED3 (rosa fuerte), #B69BD8 (lila), #B5237F (fucsia), #AE789F (malva), #8F5F9C (violeta), #EED2EB (rosa claro). Pegá el código en el cuadrito.'
+    - name: colorRespuestas
+      label: Color de las respuestas y las frases chiquitas
+      widget: color
+      default: '#205C8A'
+      allowInput: true
+      required: false
+      hint: Es el color del texto chico de cada casillero y de la frase de cumpleaños.
     - name: grupos
       label: Secciones de datos
       label_singular: sección
@@ -389,8 +405,26 @@ collections:
         label: Título de la sección (por ejemplo Entretenimiento)
         widget: string
         required: false
+      - name: ubicacion
+        label: Dónde va esta sección
+        widget: select
+        default: izquierda
+        options:
+        - label: Columna de la izquierda
+          value: izquierda
+        - label: Columna de la derecha, debajo de Feliz cumpleaños
+          value: derecha
+        - label: Al final, a todo el ancho
+          value: final
+        hint: Dentro de cada lugar, las secciones salen en el mismo orden de esta lista. Mirá la vista previa para ver cómo queda.
+      - name: color
+        label: Color del título de esta sección (opcional)
+        widget: color
+        allowInput: true
+        required: false
+        hint: Si lo dejás vacío usa el color general de los títulos.
       - name: columnas
-        label: Cómo se acomodan los casilleros
+        label: Cómo se acomodan los casilleros (en la columna de la derecha siempre van uno debajo del otro)
         widget: select
         default: '1'
         options:
@@ -398,6 +432,8 @@ collections:
           value: '1'
         - label: En dos columnas
           value: '2'
+        - label: En tres columnas
+          value: '3'
       - name: items
         label: Casilleros de esta sección
         label_singular: casillero
