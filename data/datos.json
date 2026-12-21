@@ -105,6 +105,44 @@
           "repetir": false
         }
       ]
+    },
+    {
+      "titulo": "ACOMPAÑA EL DÍA DE LA MEDITACIÓN con ESTOS TEMAS",
+      "ubicacion": "derecha",
+      "color": "",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "APROPIARTE DE TU PISADA",
+          "respuesta": "Despertar - claudia luchetti",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1797876248082.png",
+          "link": "https://sweetie.sweetiemagazine-com.workers.dev/#nota-la-razon-de-la-pelea-de-lizardo-ponce-y-tini-stoessel",
+          "fecha": "",
+          "hasta": "",
+          "repetir": false
+        },
+        {
+          "titulo": "Dejar de pensar demasiado",
+          "respuesta": "Psicología al desnudo",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1797876397613.png",
+          "link": "https://open.spotify.com/episode/2s9xotmpUgEbrR7mmGEC9m?si=4SZE2g2tQDiQzJfnyvLmhQ&utm_source=copy-link&sci=spotify%3Acard-config%3A6Vu3yTPo44PheFurTUeXH9",
+          "fecha": "",
+          "hasta": "",
+          "repetir": false
+        },
+        {
+          "titulo": "QUIETO",
+          "respuesta": "SANTI TALLEDO",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1797876545162.png",
+          "link": "https://open.spotify.com/intl-es/track/6rvnikBhBnttCDtRWKe5Ai?si=c8739674296c4b70",
+          "fecha": "",
+          "hasta": "",
+          "repetir": false
+        }
+      ]
     }
   ],
   "cumpleTitulo": "Feliz cumpleaños",
