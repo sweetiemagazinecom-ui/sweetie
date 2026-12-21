@@ -100,13 +100,14 @@ a:hover .h{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .blockhead::after{content:"";flex:1;height:1px;background:var(--rule-strong)}
 .blockhead a{order:2;font-size:12px;letter-spacing:.1em;color:var(--link);font-weight:600}
 /* Lo último: las notas se reparten parejas en el alto de la columna */
-.latest{margin:0;padding:0;list-style:none;flex:1;display:flex;flex-direction:column}
-.latest li{padding:14px 0;border-bottom:1px solid var(--rule);flex:1;display:flex;flex-direction:column;justify-content:center}
+.latest{margin:0;padding:0;list-style:none}
+.latest li{padding:16px 0;border-bottom:1px solid var(--rule)}
+.latest li:first-child{padding-top:4px}
 .latest li>a{display:block}
 .latest time{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 .latest .h{font-size:19px;margin-top:4px}
 /* nota con foto abajo a la derecha: proporción normal, igual que las demás */
-.scard{display:block;margin-top:14px}
+.scard{display:block;margin-top:22px}
 .scard .ph{aspect-ratio:3/2}
 .scard .vol{margin-top:12px}
 .scard .h{font-size:19px}
@@ -502,16 +503,28 @@ function dGroup(g,sm){
   return '<section class="dgrp">'+(g.titulo?'<h2 class="dgh"'+(g.color?' style="color:'+g.color+'"':'')+'>'+esc(g.titulo)+'</h2>':'')+
     '<div class="dgrid'+(!sm&&(g.columnas==='2'||g.columnas==='3')?' c'+g.columnas:'')+'">'+g.items.map(function(i){return dBox(i,sm)}).join('')+'</div></section>';
 }
+/* programación: un casillero o cumpleaños puede mostrarse solo en un día (o rango), y repetirse todos los años */
+function dToday(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+function dShow(it,today){
+  var re=/^\d{4}-\d{2}-\d{2}$/,d=String(it.fecha||'').slice(0,10);
+  if(!re.test(d))return true;
+  var h=String(it.hasta||'').slice(0,10);if(!re.test(h)||h<d)h=d;
+  if(it.repetir===true||it.repetir==='true'){
+    var y=today.slice(0,4),a=y+d.slice(4),b=y+h.slice(4);
+    return b<a?(today>=a||today<=b):(today>=a&&today<=b);
+  }
+  return today>=d&&today<=h;
+}
 function datosHTML(){
-  var D=DATA.datos||{},dark=dDark();
-  function clean(a){return (Array.isArray(a)?a:[]).filter(function(i){return i&&(i.titulo||i.respuesta||i.detalle)})}
+  var D=DATA.datos||{},dark=dDark(),today=dToday();
+  function clean(a){return (Array.isArray(a)?a:[]).filter(function(i){return i&&(i.titulo||i.respuesta||i.detalle)&&dShow(i,today)})}
   var G={izq:[],der:[],fin:[]};
   (Array.isArray(D.grupos)?D.grupos:[]).forEach(function(g){
     if(!g)return;var it=clean(g.items);if(!it.length)return;
     var u=String(g.ubicacion||'izquierda'),k=u==='derecha'?'der':(u==='final'?'fin':'izq');
     G[k].push({titulo:g.titulo||'',columnas:String(g.columnas||'1'),color:dark?'':dOK(g.color),items:it});
   });
-  var bd=(Array.isArray(D.cumple)?D.cumple:[]).filter(function(p){return p&&p.nombre});
+  var bd=(Array.isArray(D.cumple)?D.cumple:[]).filter(function(p){return p&&p.nombre&&dShow(p,today)});
   var side=bd.length||G.der.length;
   if(!G.izq.length&&!side&&!G.fin.length)return '';
   var tc=dark?'':(dOK(D.colorTitulos)||'#8F5F9C'),rc=dark?'':(dOK(D.colorRespuestas)||'#205C8A');
