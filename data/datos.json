@@ -1,7 +1,11 @@
 {
+  "colorTitulos": "#8F5F9C",
+  "colorRespuestas": "#205C8A",
   "grupos": [
     {
       "titulo": "Entretenimiento",
+      "ubicacion": "izquierda",
+      "color": "",
       "columnas": "1",
       "items": [
         {
@@ -18,46 +22,73 @@
           "imagen": "/uploads/pasted-image-1797806672316.png",
           "link": ""
         }
-      ],
-      "ubicacion": "izquierda"
+      ]
     },
     {
       "titulo": "Calendario",
+      "ubicacion": "izquierda",
+      "color": "",
       "columnas": "1",
       "items": [
         {
-          "titulo": "Dia Internacional de la Solidaridad",
-          "respuesta": "Hoy 20 de diciembre se conmemora el día de la solidaridad humana",
+          "titulo": "Llegó el verano!!",
+          "respuesta": "Oficialmente hoy 21 de Diciembre a las 17:50 comienza el verano",
           "detalle": "",
-          "imagen": "/uploads/pasted-image-1797805570107.png",
+          "imagen": "/uploads/pasted-image-1797821854943.png",
+          "link": ""
+        },
+        {
+          "titulo": "Hoy es el día mundial de la meditación",
+          "respuesta": "Tomate tus cinco minutos, ponete buena música y medita!",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1797821832557.png",
+          "link": ""
+        },
+        {
+          "titulo": "Hoy es el día mundial del baloncesto",
+          "respuesta": "Manu Ginobili, Kobe Bryant y Michael Jordan son algunos referentes",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1797821919234.png",
           "link": ""
         }
-      ],
-      "ubicacion": "izquierda"
+      ]
+    },
+    {
+      "titulo": "Tránsito",
+      "ubicacion": "final",
+      "color": "",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Habrá paro",
+          "respuesta": "La CGT anunció un paro de cuatro horas",
+          "detalle": "La medida está prevista para ser realizada entre las 10 y las 14hrs pero contará con trenes, subtes y colectivos con funcionamiento normal.",
+          "imagen": "",
+          "link": ""
+        }
+      ]
     }
   ],
   "cumpleTitulo": "Feliz cumpleaños",
   "cumpleBajada": "Hoy estas celebridades cumplen años",
   "cumple": [
     {
-      "nombre": "Kylian Mbappé",
-      "rol": "Futbolista",
-      "imagen": "/uploads/pasted-image-1797805429823.png",
+      "nombre": "Madelyn Cline (29)",
+      "rol": "Actriz estadounidense",
+      "imagen": "/uploads/pasted-image-1797821972868.png",
       "link": ""
     },
     {
-      "nombre": "Jonah Hill",
-      "rol": "Actor",
-      "imagen": "/uploads/pasted-image-1797805463953.png",
+      "nombre": "Samuel L Jackson  (78)",
+      "rol": "Actor estadounidense",
+      "imagen": "/uploads/pasted-image-1797822015881.png",
       "link": ""
     },
     {
-      "nombre": "Bob Morley",
-      "rol": "Actor australiano",
-      "imagen": "/uploads/pasted-image-1797805525553.png",
+      "nombre": "Jane Fonda",
+      "rol": "Actriz estadounidense",
+      "imagen": "/uploads/pasted-image-1797822082102.png",
       "link": ""
     }
-  ],
-  "colorRespuestas": "#205C8A",
-  "colorTitulos": "#8F5F9C"
+  ]
 }
