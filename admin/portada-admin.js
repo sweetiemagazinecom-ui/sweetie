@@ -156,9 +156,9 @@
       + '.leadmore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}.leadmore .card .h{font-size:18px}'
       + '.side{border-left:1px solid var(--rule);padding-left:32px;display:flex;flex-direction:column}'
       + '.blockhead{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}.blockhead:after{content:"";flex:1;height:1px;background:var(--rule-strong)}'
-      + '.latest{margin:0;padding:0;list-style:none;flex:1;display:flex;flex-direction:column}.latest li{padding:14px 0;border-bottom:1px solid var(--rule);flex:1;display:flex;flex-direction:column;justify-content:center}'
+      + '.latest{margin:0;padding:0;list-style:none}.latest li{padding:16px 0;border-bottom:1px solid var(--rule)}.latest li:first-child{padding-top:4px}'
       + '.latest time{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.latest .h{font-size:19px;margin-top:4px}'
-      + '.scard{display:block;margin-top:14px}.scard .ph{aspect-ratio:3/2}.scard .vol{margin-top:12px}.scard .h{font-size:19px}'
+      + '.scard{display:block;margin-top:22px}.scard .ph{aspect-ratio:3/2}.scard .vol{margin-top:12px}.scard .h{font-size:19px}'
       + '.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px;margin-top:36px;padding-top:24px;border-top:1px solid var(--rule)}.sec .row{margin-top:0;padding-top:0;border-top:0}'
       + '.card .ph{aspect-ratio:3/2}.card .vol{margin-top:12px}.card .h{font-size:20px}.sec{margin-top:44px}'
       + '.secgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:24px}.secgrid .big .ph{aspect-ratio:16/10}.secgrid .big .h{font-size:28px}.secgrid .card .h{font-size:19px}'
@@ -197,10 +197,11 @@
   }
 })();
 
-/* ---------- 3) Ctrl+K en una palabra: buscar en el diccionario de links o agregar uno nuevo ---------- */
+/* ---------- 3) Ctrl+K: sugerencias del diccionario de links (y agregar uno nuevo) ---------- */
 (function () {
   try {
-    var LINKS = null;
+    var LINKS = null, ADDED = [];
+    var selText = '';
     function loadLinks() {
       if (LINKS) return Promise.resolve(LINKS);
       return fetch('/data/notas.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
@@ -208,126 +209,183 @@
         return LINKS;
       }).catch(function () { LINKS = []; return LINKS; });
     }
-    function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-    function editorOf(node) { return node && node.closest ? node.closest('[data-slate-editor="true"]') : null; }
-
-    function toast(msg) {
-      var t = document.createElement('div');
-      t.textContent = msg;
-      t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;background:#222;color:#fff;padding:10px 16px;border-radius:8px;font:14px system-ui,sans-serif;max-width:90vw';
-      document.body.appendChild(t);
-      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 6000);
-    }
-    function copy(s) { try { navigator.clipboard.writeText(s); } catch (e) {} }
-
-    function fire(ed) {
-      var ev = new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', keyCode: 75, which: 75, ctrlKey: true, bubbles: true, cancelable: true });
-      ev.__sw = true;
-      ed.dispatchEvent(ev);
-    }
-    function findBtn() {
-      var bs = document.querySelectorAll('button');
-      for (var i = 0; i < bs.length; i++) {
-        var t = bs[i].getAttribute('title') || bs[i].getAttribute('aria-label') || '';
-        if (/^(link|enlace)/i.test(t)) return bs[i];
-      }
-      return null;
-    }
-    /* aplica el link a la selección usando la función de link del propio editor */
-    function apply(ed, range, url) {
-      ed.focus();
+    function all() { return (LINKS || []).concat(ADDED); }
+    function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+    function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+    function inEditor(n) { var el = n && (n.nodeType === 1 ? n : n.parentElement); return !!(el && el.closest && el.closest('[data-lexical-editor="true"]')); }
+    function curSel() {
       var s = window.getSelection();
-      s.removeAllRanges(); s.addRange(range);
-      var orig = window.prompt, used = false;
-      window.prompt = function () { used = true; window.prompt = orig; return url; };
-      setTimeout(function () {
-        fire(ed);
-        setTimeout(function () {
-          if (!used) { var b = findBtn(); if (b) b.click(); }
-          setTimeout(function () {
-            if (!used) {
-              window.prompt = orig;
-              copy(url);
-              toast('No pude aplicarlo solo. El link quedó copiado: usá el botón de link del editor y pegalo (Ctrl+V).');
-            }
-          }, 250);
-        }, 250);
-      }, 80);
+      return (s && s.rangeCount && !s.isCollapsed && inEditor(s.anchorNode)) ? s.toString().trim() : '';
     }
 
-    function openSearch(ed, range, text) {
-      var ov = document.createElement('div');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px 0;font-family:system-ui,sans-serif';
-      var box = document.createElement('div');
-      box.style.cssText = 'background:#fff;color:#1a1a1a;border-radius:12px;width:100%;max-width:520px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.3)';
-      box.innerHTML =
-        '<div style="font-weight:600;font-size:16px;margin-bottom:8px">Link para «<span id="sw-t"></span>»</div>'
-        + '<input id="sw-q" type="text" placeholder="Buscar en el diccionario de links…" style="width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;font-size:15px;box-sizing:border-box">'
-        + '<div id="sw-l" style="max-height:34vh;overflow:auto;margin-top:8px"></div>'
-        + '<div style="border-top:1px solid #ddd;margin-top:10px;padding-top:10px">'
-        + '<div style="font-weight:600;margin-bottom:6px">O agregar uno nuevo</div>'
-        + '<input id="sw-u" type="text" placeholder="Pegá el link (https://…)" style="width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;font-size:15px;box-sizing:border-box">'
-        + '<label style="display:flex;gap:6px;align-items:center;margin:8px 0;font-size:14px"><input id="sw-s" type="checkbox" checked> Guardarlo también en el diccionario</label>'
-        + '<button id="sw-ok" type="button" style="padding:8px 14px;border-radius:8px;border:0;background:#2F6E7A;color:#fff;font-size:14px;cursor:pointer">Usar este link</button> '
-        + '<button id="sw-x" type="button" style="padding:8px 14px;border-radius:8px;border:1px solid #bbb;background:#fff;font-size:14px;cursor:pointer">Cancelar</button>'
-        + '</div>';
-      ov.appendChild(box);
-      document.body.appendChild(ov);
-      var $ = function (id) { return box.querySelector('#' + id); };
-      $('sw-t').textContent = text.trim();
-      var q = $('sw-q'), list = $('sw-l'), shown = [];
-      q.value = text.trim();
+    function toast(msg, link) {
+      var t = document.createElement('div');
+      t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;background:#222;color:#fff;padding:10px 16px;border-radius:8px;font:14px system-ui,sans-serif;max-width:90vw';
+      t.textContent = msg + ' ';
+      if (link) { var a = document.createElement('a'); a.href = link.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = link.text; a.style.cssText = 'color:#9fd7e3;text-decoration:underline'; t.appendChild(a); }
+      t.setAttribute('popover', 'manual');
+      t.style.margin = '0'; t.style.inset = 'auto auto 24px 50%'; t.style.border = '0';
+      document.body.appendChild(t);
+      try { t.showPopover(); } catch (e) {}
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 7000);
+    }
 
-      function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
-      function done(url, save) {
-        close();
-        if (save) window.open(window.location.origin + window.location.pathname + '#/collections/links/new?name=' + encodeURIComponent(text.trim()) + '&url=' + encodeURIComponent(url), '_blank');
-        apply(ed, range, url);
+    /* guarda el link nuevo en data/links usando tu sesión de GitHub; si no se puede, abre el formulario ya completado */
+    function formUrl(name, url) { return window.location.origin + window.location.pathname + '#/collections/links/new?name=' + encodeURIComponent(name) + '&url=' + encodeURIComponent(url); }
+    function saveEntry(name, url) {
+      var user = null;
+      try { user = JSON.parse(localStorage.getItem('sveltia-cms.user') || 'null'); } catch (e) {}
+      if (!user || !user.token) { window.open(formUrl(name, url), '_blank'); toast('Te abrí el formulario del diccionario ya completado: tocá Guardar.'); return; }
+      var repo = 'sweetiemagazinecom-ui/sweetie', branch = 'main';
+      fetch('/admin/config.yml', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (c) {
+        var m = c.match(/repo:\s*(\S+)/); if (m) repo = m[1];
+        m = c.match(/branch:\s*(\S+)/); if (m) branch = m[1];
+      }).catch(function () {}).then(function () {
+        var api = 'https://api.github.com/repos/' + repo + '/contents/data/links/' + slug(name) + '.json';
+        var H = { Authorization: 'Bearer ' + user.token, Accept: 'application/vnd.github+json' };
+        return fetch(api + '?ref=' + encodeURIComponent(branch), { headers: H }).then(function (ex) {
+          if (ex.status === 200) { toast('«' + name + '» ya estaba en el diccionario (no lo cambié).'); return; }
+          var body = { message: 'Create Link “' + name + '”', content: btoa(unescape(encodeURIComponent(JSON.stringify({ name: name, url: url }, null, 2) + '\n'))), branch: branch };
+          return fetch(api, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify(body) }).then(function (r) {
+            if (r.status === 201 || r.status === 200) { ADDED.push({ name: name, url: url }); toast('Guardado en el diccionario: «' + name + '».'); }
+            else throw new Error('HTTP ' + r.status);
+          });
+        });
+      }).catch(function () {
+        toast('No pude guardarlo solo en el diccionario.', { text: 'Abrir el formulario ya completado', href: formUrl(name, url) });
+      });
+    }
+
+    function rank(text) {
+      var k = norm(text), out = [];
+      all().forEach(function (l) {
+        var n = norm(l.name), sc = -1;
+        if (!k) sc = 9;
+        else if (n === k) sc = 0;
+        else if (n.indexOf(k) === 0) sc = 1;
+        else if (n.indexOf(k) >= 0) sc = 2;
+        else if (n.length >= 3 && k.indexOf(n) >= 0) sc = 3;
+        else if (norm(l.url).indexOf(k) >= 0) sc = 5;
+        else { var ws = k.split(/\s+/).filter(function (w) { return w.length >= 4; }); if (ws.some(function (w) { return n.indexOf(w) >= 0; })) sc = 4; }
+        if (sc >= 0) out.push({ l: l, sc: sc });
+      });
+      out.sort(function (a, b) { return a.sc - b.sc || a.l.name.length - b.l.name.length; });
+      return out.slice(0, 6).map(function (x) { return x.l; });
+    }
+    function looksUrl(q) { return /^(https?:\/\/|www\.|mailto:)/i.test(q) || (!/\s/.test(q) && /\.[a-z]{2,}(\/|$)/i.test(q)); }
+
+    var cur = null; /* panel de sugerencias abierto */
+    function attach(pop) {
+      var input = pop.querySelector('input[aria-label="URL"]');
+      if (!input) return;
+      var box = document.createElement('div');
+      box.setAttribute('popover', 'manual');
+      box.style.cssText = 'margin:0;inset:auto;position:fixed;padding:6px;border:1px solid rgba(128,128,128,.4);border-radius:10px;background:Canvas;color:CanvasText;box-shadow:0 8px 24px rgba(0,0,0,.25);font:14px system-ui,sans-serif;overflow:auto;max-height:50vh';
+      document.body.appendChild(box);
+      var st = { pop: pop, input: input, box: box, matches: [], hi: -1, skip: false, saveRow: false, chk: null };
+      cur = st;
+
+      function place() {
+        var r = pop.getBoundingClientRect();
+        box.style.top = (r.bottom + 6) + 'px'; box.style.left = r.left + 'px'; box.style.width = Math.max(r.width, 300) + 'px';
       }
-      function draw() {
-        var k = norm(q.value);
-        shown = (LINKS || []).filter(function (l) { return !k || norm(l.name).indexOf(k) >= 0 || norm(l.url).indexOf(k) >= 0; }).slice(0, 8);
-        list.innerHTML = '';
-        if (!shown.length) { list.textContent = 'No hay links guardados que coincidan.'; list.style.cssText = 'margin-top:8px;color:#666;font-size:14px'; return; }
-        list.style.cssText = 'max-height:34vh;overflow:auto;margin-top:8px';
-        shown.forEach(function (l) {
+      function choose(l) {
+        st.skip = true;
+        input.value = l.url;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        setTimeout(function () {
+          var ok = pop.querySelector('button[aria-label="Insert"]');
+          if (ok && !ok.disabled && ok.getAttribute('aria-disabled') !== 'true') ok.click();
+          else input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+        }, 60);
+      }
+      function render() {
+        var q = input.value.trim();
+        var text = (q && !looksUrl(q)) ? q : selText;
+        st.matches = rank(text);
+        if (st.hi >= st.matches.length) st.hi = -1;
+        var exact = !!selText && all().some(function (l) { return norm(l.name) === norm(selText); });
+        st.saveRow = !!selText && !exact;
+        box.textContent = '';
+        var head = document.createElement('div');
+        head.style.cssText = 'font-size:12px;opacity:.7;padding:2px 6px 6px';
+        head.textContent = st.matches.length ? 'Del diccionario de links' : ('No encontré «' + (text || 'nada') + '» en el diccionario de links.');
+        box.appendChild(head);
+        st.matches.forEach(function (l, i) {
           var b = document.createElement('button');
           b.type = 'button';
-          b.style.cssText = 'display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-top:1px solid #eee;background:#fff;cursor:pointer;font-size:14px';
+          b.style.cssText = 'display:block;width:100%;text-align:left;padding:7px 8px;border:0;border-radius:6px;cursor:pointer;font:inherit;color:inherit;background:' + (i === st.hi ? 'rgba(47,110,122,.18)' : 'transparent');
           var n = document.createElement('div'); n.style.fontWeight = '600'; n.textContent = l.name;
-          var u = document.createElement('div'); u.style.cssText = 'font-size:12px;color:#666;word-break:break-all'; u.textContent = l.url;
+          var u = document.createElement('div'); u.style.cssText = 'font-size:12px;opacity:.7;word-break:break-all'; u.textContent = l.url;
           b.appendChild(n); b.appendChild(u);
-          b.onclick = function () { done(l.url, false); };
-          list.appendChild(b);
+          b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          b.addEventListener('click', function () { choose(l); });
+          b.addEventListener('mouseenter', function () { st.hi = i; });
+          box.appendChild(b);
         });
+        if (st.saveRow) {
+          var row = document.createElement('label');
+          row.style.cssText = 'display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:8px;border-top:1px solid rgba(128,128,128,.35);cursor:pointer';
+          var c = document.createElement('input'); c.type = 'checkbox'; c.checked = st.chk === null ? true : st.chk;
+          c.addEventListener('change', function () { st.chk = c.checked; });
+          var s = document.createElement('span');
+          s.textContent = 'Guardar «' + selText + '» en el diccionario con el link que pegues arriba';
+          row.appendChild(c); row.appendChild(s); box.appendChild(row);
+          st.chkEl = c;
+        } else { st.chkEl = null; }
+        place();
       }
-      loadLinks().then(function () { draw(); });
-      q.addEventListener('input', draw);
-      q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && shown[0]) { e.preventDefault(); done(shown[0].url, false); } });
-      $('sw-x').onclick = close;
-      $('sw-ok').onclick = function () {
-        var u = $('sw-u').value.trim();
-        if (!u) { toast('Pegá el link primero.'); return; }
-        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-        done(u, $('sw-s').checked);
-      };
-      $('sw-u').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('sw-ok').click(); } });
-      ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-      ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
-      q.focus(); q.select();
+      function onApply() {
+        if (st.skip) return;
+        var u = input.value.trim();
+        if (!u || !st.saveRow || !st.chkEl || !st.chkEl.checked || !looksUrl(u)) return;
+        if (!/^(https?:|mailto:)/i.test(u)) u = 'https://' + u;
+        saveEntry(selText, u);
+      }
+      input.addEventListener('input', function () { st.hi = -1; render(); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' && st.matches.length) { e.preventDefault(); st.hi = Math.min(st.hi + 1, st.matches.length - 1); render(); }
+        else if (e.key === 'ArrowUp' && st.matches.length) { e.preventDefault(); st.hi = Math.max(st.hi - 1, 0); render(); }
+        else if (e.key === 'Enter') {
+          if (st.hi >= 0 && st.matches[st.hi]) { e.preventDefault(); e.stopPropagation(); choose(st.matches[st.hi]); }
+          else if (!input.value.trim() && st.matches.length && selText) { e.preventDefault(); e.stopPropagation(); choose(st.matches[0]); }
+          else onApply();
+        }
+      }, true);
+      pop.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('button[aria-label="Insert"]');
+        if (b) onApply();
+      }, true);
+      loadLinks().then(render);
+      render();
+      try { box.showPopover(); } catch (e) {}
+      st.place = place; st.render = render;
     }
-
+    function detach() {
+      if (!cur) return;
+      try { cur.box.hidePopover(); } catch (e) {}
+      if (cur.box.parentNode) cur.box.parentNode.removeChild(cur.box);
+      cur = null;
+    }
+    function isOpen(el) {
+      try { if (el.matches(':popover-open')) return true; } catch (e) {}
+      var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+    }
+    function tick() {
+      var pops = document.querySelectorAll('.floating-link-editor'), open = null;
+      for (var i = 0; i < pops.length; i++) if (isOpen(pops[i])) { open = pops[i]; break; }
+      if (open && (!cur || cur.pop !== open)) { detach(); attach(open); }
+      else if (!open && cur) detach();
+      else if (cur && cur.place) cur.place();
+    }
     document.addEventListener('keydown', function (e) {
-      if (e.__sw || !(e.ctrlKey || e.metaKey) || String(e.key).toLowerCase() !== 'k') return;
-      var ed = editorOf(document.activeElement);
-      if (!ed) return;
-      var sel = window.getSelection();
-      if (!sel || !sel.rangeCount) return;
-      e.preventDefault(); e.stopPropagation();
-      var text = sel.toString();
-      if (!text.trim()) { toast('Seleccioná primero la palabra o frase que querés linkear.'); return; }
-      openSearch(ed, sel.getRangeAt(0).cloneRange(), text);
+      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') selText = curSel();
     }, true);
+    document.addEventListener('mousedown', function (e) {
+      if (e.target.closest && e.target.closest('button[aria-label="Link"]')) selText = curSel();
+    }, true);
+    setInterval(tick, 150);
+    loadLinks();
   } catch (e) {
     if (window.console) console.error('Buscador de links:', e);
   }
@@ -392,7 +450,7 @@
         });
         var bd = (Array.isArray(D.cumple) ? D.cumple : []).filter(function (p) { return p && p.nombre; });
         var side = bd.length || G.der.length;
-        var bar = h('div', { className: 'pvbar' }, 'Vista previa de Datos, tal como se ve en la revista.');
+        var bar = h('div', { className: 'pvbar' }, 'Vista previa de Datos. Acá se ven todos los casilleros; en la revista cada uno sale solo el día que programaste.');
         if (!G.izq.length && !side && !G.fin.length) return h('div', { className: 'pvroot' }, bar, h('div', { className: 'pvbar' }, 'Todavía no hay casilleros para mostrar.'));
         var tc = ok(D.colorTitulos) || '#8F5F9C', rc = ok(D.colorRespuestas) || '#205C8A';
         var w = window.innerWidth, pane = w < 900 ? w : (w - 250) / 2;

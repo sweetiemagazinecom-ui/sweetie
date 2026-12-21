@@ -455,6 +455,27 @@ collections:
           label: Link (opcional, para que el casillero lleve a otra página)
           widget: string
           required: false
+        - name: fecha
+          label: Programar - mostrar desde el día (opcional)
+          widget: datetime
+          format: YYYY-MM-DD
+          date_format: DD/MM/YYYY
+          time_format: false
+          required: false
+          hint: Si lo dejás vacío se ve siempre. Si ponés un día, solo aparece ese día.
+        - name: hasta
+          label: Programar - hasta el día (opcional)
+          widget: datetime
+          format: YYYY-MM-DD
+          date_format: DD/MM/YYYY
+          time_format: false
+          required: false
+          hint: Solo si querés que se vea varios días seguidos.
+        - name: repetir
+          label: Repetir todos los años (para cumpleaños y efemérides)
+          widget: boolean
+          default: false
+          required: false
     - name: cumpleTitulo
       label: Cumpleaños - título del bloque
       widget: string
@@ -487,6 +508,27 @@ collections:
       - name: link
         label: Link (opcional)
         widget: string
+        required: false
+      - name: fecha
+        label: Programar - mostrar desde el día (opcional)
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: DD/MM/YYYY
+        time_format: false
+        required: false
+        hint: Si lo dejás vacío se ve siempre. Si ponés un día, solo aparece ese día.
+      - name: hasta
+        label: Programar - hasta el día (opcional)
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: DD/MM/YYYY
+        time_format: false
+        required: false
+        hint: Solo si querés que se vea varios días seguidos.
+      - name: repetir
+        label: Repetir todos los años (para cumpleaños y efemérides)
+        widget: boolean
+        default: true
         required: false
 slug:
   encoding: ascii
