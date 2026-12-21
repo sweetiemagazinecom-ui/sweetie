@@ -21,6 +21,13 @@
           "detalle": "",
           "imagen": "/uploads/pasted-image-1797806672316.png",
           "link": ""
+        },
+        {
+          "titulo": "A los 86 años fallece Lance Henriksen",
+          "respuesta": "El actor era conocido por su rol en \"Aliens\" y \"Millenium\"",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1797823253321.png",
+          "link": ""
         }
       ]
     },
@@ -63,6 +70,13 @@
           "titulo": "Habrá paro",
           "respuesta": "La CGT anunció un paro de cuatro horas",
           "detalle": "La medida está prevista para ser realizada entre las 10 y las 14hrs pero contará con trenes, subtes y colectivos con funcionamiento normal.",
+          "imagen": "",
+          "link": ""
+        },
+        {
+          "titulo": "",
+          "respuesta": "",
+          "detalle": "",
           "imagen": "",
           "link": ""
         }
