@@ -15,5 +15,11 @@ if (fs.existsSync(ldir)) {
     try { return JSON.parse(fs.readFileSync(path.join(ldir, f), 'utf8')); } catch (e) { console.warn('Link con error, se omite:', f); return null; }
   }).filter(l => l && l.name && l.url).sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
 }
-fs.writeFileSync(path.join(root, 'data', 'notas.json'), JSON.stringify(Object.assign({}, ajustes, { articles }), null, 2));
-console.log('Sweetie: ' + articles.length + ' notas y ' + (ajustes.links || []).length + ' links combinados en data/notas.json');
+// Datos por día: cada archivo de data/dias es una "carpeta" de un día (se muestra solo cuando le toca).
+const ddir = path.join(root, 'data', 'dias');
+const datosDias = fs.existsSync(ddir) ? fs.readdirSync(ddir).filter(f => f.endsWith('.json')).map(f => {
+  try { return JSON.parse(fs.readFileSync(path.join(ddir, f), 'utf8')); }
+  catch (e) { console.warn('Día con error, se omite:', f, e.message); return null; }
+}).filter(Boolean).sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || ''))) : [];
+fs.writeFileSync(path.join(root, 'data', 'notas.json'), JSON.stringify(Object.assign({}, ajustes, { articles, datosDias }), null, 2));
+console.log('Sweetie: ' + articles.length + ' notas, ' + (ajustes.links || []).length + ' links y ' + datosDias.length + ' días de datos combinados en data/notas.json');

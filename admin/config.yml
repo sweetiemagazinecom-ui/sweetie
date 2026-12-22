@@ -368,7 +368,7 @@ collections:
     preview: true
   files:
   - name: datos
-    label: Casilleros de la sección Datos y cumpleaños
+    label: Datos que se ven siempre, colores y títulos
     file: data/datos.json
     format: json
     fields:
@@ -455,27 +455,6 @@ collections:
           label: Link (opcional, para que el casillero lleve a otra página)
           widget: string
           required: false
-        - name: fecha
-          label: Programar - mostrar desde el día (opcional)
-          widget: datetime
-          format: YYYY-MM-DD
-          date_format: DD/MM/YYYY
-          time_format: false
-          required: false
-          hint: Si lo dejás vacío se ve siempre. Si ponés un día, solo aparece ese día.
-        - name: hasta
-          label: Programar - hasta el día (opcional)
-          widget: datetime
-          format: YYYY-MM-DD
-          date_format: DD/MM/YYYY
-          time_format: false
-          required: false
-          hint: Solo si querés que se vea varios días seguidos.
-        - name: repetir
-          label: Repetir todos los años (para cumpleaños y efemérides)
-          widget: boolean
-          default: false
-          required: false
     - name: cumpleTitulo
       label: Cumpleaños - título del bloque
       widget: string
@@ -509,27 +488,129 @@ collections:
         label: Link (opcional)
         widget: string
         required: false
-      - name: fecha
-        label: Programar - mostrar desde el día (opcional)
-        widget: datetime
-        format: YYYY-MM-DD
-        date_format: DD/MM/YYYY
-        time_format: false
+- name: dias
+  label: Datos por día
+  label_singular: día
+  folder: data/dias
+  format: json
+  extension: json
+  create: true
+  delete: true
+  identifier_field: nombre
+  slug: '{{nombre}}'
+  summary: '{{nombre}}'
+  editor:
+    preview: true
+  sortable_fields:
+  - fecha
+  - nombre
+  view_groups:
+    groups:
+    - name: mes
+      label: Mes
+      field: fecha
+      pattern: \d{4}-\d{2}
+  description: Una carpeta por cada día. Adentro cargás lo que querés que se vea ese día (efemérides, cumpleaños, etc.) y la revista lo muestra sola cuando llega la fecha.
+  fields:
+  - name: nombre
+    label: Nombre de esta carpeta (es solo para vos, por ejemplo 25 de diciembre o Navidad)
+    widget: string
+  - name: fecha
+    label: Día en que se muestra (solo ese día)
+    widget: datetime
+    format: YYYY-MM-DD
+    date_format: DD/MM/YYYY
+    time_format: false
+  - name: repetir
+    label: Repetir todos los años (tildalo para cumpleaños, efemérides y fechas que vuelven)
+    widget: boolean
+    default: true
+    required: false
+    hint: Si lo tildás, el año de la fecha no importa; se muestra ese mismo día cada año.
+  - name: grupos
+    label: Secciones de datos de este día
+    label_singular: sección
+    widget: list
+    required: false
+    summary: '{{fields.titulo}}'
+    hint: Cada sección tiene un título (por ejemplo Calendario o Efemérides). Si ya existe una sección con el mismo nombre en Datos o en otro día, se suman en la misma.
+    fields:
+    - name: titulo
+      label: Título de la sección (por ejemplo Calendario)
+      widget: string
+      required: false
+    - name: ubicacion
+      label: Dónde va esta sección
+      widget: select
+      default: izquierda
+      options:
+      - label: Columna de la izquierda
+        value: izquierda
+      - label: Columna de la derecha, debajo de Feliz cumpleaños
+        value: derecha
+      - label: Al final, a todo el ancho
+        value: final
+    - name: columnas
+      label: Cómo se acomodan los casilleros (en la columna de la derecha siempre van uno debajo del otro)
+      widget: select
+      default: '1'
+      options:
+      - label: En una columna (uno debajo del otro)
+        value: '1'
+      - label: En dos columnas
+        value: '2'
+      - label: En tres columnas
+        value: '3'
+    - name: items
+      label: Casilleros de esta sección
+      label_singular: casillero
+      widget: list
+      required: false
+      summary: '{{fields.titulo}} · {{fields.respuesta}}'
+      hint: Todo es opcional. Podés poner solo una línea de texto, o título, respuesta, imagen y link.
+      fields:
+      - name: titulo
+        label: Título del casillero
+        widget: string
         required: false
-        hint: Si lo dejás vacío se ve siempre. Si ponés un día, solo aparece ese día.
-      - name: hasta
-        label: Programar - hasta el día (opcional)
-        widget: datetime
-        format: YYYY-MM-DD
-        date_format: DD/MM/YYYY
-        time_format: false
+      - name: respuesta
+        label: Respuesta
+        widget: string
         required: false
-        hint: Solo si querés que se vea varios días seguidos.
-      - name: repetir
-        label: Repetir todos los años (para cumpleaños y efemérides)
-        widget: boolean
-        default: true
+      - name: detalle
+        label: Detalle (opcional, texto más largo)
+        widget: text
         required: false
+      - name: imagen
+        label: Imagen (opcional)
+        widget: image
+        required: false
+      - name: link
+        label: Link (opcional)
+        widget: string
+        required: false
+  - name: cumple
+    label: Cumpleaños de este día
+    label_singular: persona
+    widget: list
+    required: false
+    summary: '{{fields.nombre}}'
+    fields:
+    - name: nombre
+      label: Nombre
+      widget: string
+    - name: rol
+      label: Profesión o dato (por ejemplo Actor)
+      widget: string
+      required: false
+    - name: imagen
+      label: Foto (opcional)
+      widget: image
+      required: false
+    - name: link
+      label: Link (opcional)
+      widget: string
+      required: false
 slug:
   encoding: ascii
   clean_accents: true

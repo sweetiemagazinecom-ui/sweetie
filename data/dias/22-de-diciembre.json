@@ -1,0 +1,22 @@
+{
+  "nombre": "22 de diciembre",
+  "fecha": "2026-12-22",
+  "repetir": true,
+  "grupos": [
+    {
+      "titulo": "Calendario",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Inicia la temporada capricornio!",
+          "respuesta": "Desde el 22 de diciembre al 20 de enero",
+          "detalle": "",
+          "imagen": "",
+          "link": ""
+        }
+      ]
+    }
+  ],
+  "cumple": []
+}

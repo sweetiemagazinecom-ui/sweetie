@@ -518,13 +518,21 @@ function dShow(it,today){
 function datosHTML(){
   var D=DATA.datos||{},dark=dDark(),today=dToday();
   function clean(a){return (Array.isArray(a)?a:[]).filter(function(i){return i&&(i.titulo||i.respuesta||i.detalle)&&dShow(i,today)})}
+  /* "Datos por día": cada carpeta de día suma sus secciones y cumpleaños solo cuando le toca */
+  var days=(Array.isArray(DATA.datosDias)?DATA.datosDias:[]).filter(function(x){return x&&dShow(x,today)});
+  var src=Array.isArray(D.grupos)?D.grupos:[],cum=Array.isArray(D.cumple)?D.cumple:[];
+  days.forEach(function(x){src=src.concat(Array.isArray(x.grupos)?x.grupos:[]);cum=cum.concat(Array.isArray(x.cumple)?x.cumple:[])});
+  function nz(v){return String(v||'').trim().toLowerCase()}
   var G={izq:[],der:[],fin:[]};
-  (Array.isArray(D.grupos)?D.grupos:[]).forEach(function(g){
+  src.forEach(function(g){
     if(!g)return;var it=clean(g.items);if(!it.length)return;
     var u=String(g.ubicacion||'izquierda'),k=u==='derecha'?'der':(u==='final'?'fin':'izq');
-    G[k].push({titulo:g.titulo||'',columnas:String(g.columnas||'1'),color:dark?'':dOK(g.color),items:it});
+    var ex=G[k].filter(function(y){return nz(y.titulo)===nz(g.titulo)})[0];
+    if(ex)ex.items=ex.items.concat(it);
+    else G[k].push({titulo:g.titulo||'',columnas:String(g.columnas||'1'),color:dark?'':dOK(g.color),items:it});
   });
-  var bd=(Array.isArray(D.cumple)?D.cumple:[]).filter(function(p){return p&&p.nombre&&dShow(p,today)});
+  var seen={};
+  var bd=cum.filter(function(p){if(!p||!p.nombre||!dShow(p,today)||seen[nz(p.nombre)])return false;seen[nz(p.nombre)]=1;return true});
   var side=bd.length||G.der.length;
   if(!G.izq.length&&!side&&!G.fin.length)return '';
   var tc=dark?'':(dOK(D.colorTitulos)||'#8F5F9C'),rc=dark?'':(dOK(D.colorRespuestas)||'#205C8A');

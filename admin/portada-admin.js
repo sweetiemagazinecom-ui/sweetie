@@ -450,7 +450,7 @@
         });
         var bd = (Array.isArray(D.cumple) ? D.cumple : []).filter(function (p) { return p && p.nombre; });
         var side = bd.length || G.der.length;
-        var bar = h('div', { className: 'pvbar' }, 'Vista previa de Datos. Acá se ven todos los casilleros; en la revista cada uno sale solo el día que programaste.');
+        var bar = h('div', { className: 'pvbar' }, 'Vista previa de Datos, tal como se ve en la revista.');
         if (!G.izq.length && !side && !G.fin.length) return h('div', { className: 'pvroot' }, bar, h('div', { className: 'pvbar' }, 'Todavía no hay casilleros para mostrar.'));
         var tc = ok(D.colorTitulos) || '#8F5F9C', rc = ok(D.colorRespuestas) || '#205C8A';
         var w = window.innerWidth, pane = w < 900 ? w : (w - 250) / 2;
@@ -471,7 +471,39 @@
     });
     CMS.registerPreviewStyle('.datos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 48px;align-items:start}.dleft{min-width:0}.datos.solo,.datos.noleft{grid-template-columns:1fr}.dbd .dgrp{margin-top:34px}.dbd .dgh{font-size:24px;margin-bottom:14px}.dfull{grid-column:1/-1;margin-top:48px;padding-top:32px;border-top:1px solid var(--rule)}.dfull .dgrp+.dgrp{margin-top:36px}.dgrp+.dgrp{margin-top:44px}.dgh{margin:0 0 18px;font-family:var(--head);font-weight:600;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;color:var(--dtc,var(--link))}.dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 32px}.dgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.dbox{display:flex;align-items:center;gap:18px;min-width:0}.dimg{flex:none;width:96px;height:96px;border-radius:20px;overflow:hidden;background:var(--paper-2)}.dimg img{width:100%;height:100%;object-fit:cover}.dtxt{display:block;min-width:0}.dt{display:block;font-family:var(--head);font-weight:600;font-size:clamp(18px,2vw,22px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}.dr{display:block;margin-top:6px;overflow-wrap:anywhere;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--drc,var(--accent))}.dd{display:block;margin-top:4px;white-space:pre-line;font-size:14px;line-height:1.4;color:var(--ink-2)}a.dbox:hover .dt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.dbd{border-left:1px solid var(--rule);padding-left:32px}.dbh{margin:0;font-family:var(--head);font-weight:600;font-size:26px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase}.dbs{margin:6px 0 0;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--drc,var(--accent))}.dbd ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px}.dbox.sm{gap:14px}.dbox.sm .dimg{width:64px;height:64px;border-radius:16px}.dbox.sm .dt{font-size:17px;letter-spacing:.03em}.dbox.sm .dr{font-size:12px;margin-top:4px}.dt+.dr{margin-top:6px}.dbox .dr:first-child{margin-top:0}', { raw: true });
     CMS.registerPreviewTemplate('datos', DatosPreview);
+    CMS.registerPreviewTemplate('dias', DatosPreview);
   } catch (e) {
     if (window.console) console.error('Vista previa de Datos:', e);
+  }
+})();
+
+/* ---------- 6) Aviso si un video pesa demasiado (la revista no acepta archivos de más de 25 MB) ---------- */
+(function () {
+  try {
+    var MAX = 25 * 1024 * 1024;
+    function isVideo(f) { return /\.(mp4|mov|m4v|webm|avi|mkv)$/i.test(f.name) || /^video\//.test(f.type || ''); }
+    function tooBig(files) { return [].filter.call(files || [], function (f) { return isVideo(f) && f.size > MAX; }); }
+    function warn(big) {
+      var mb = Math.round(big[0].size / 1048576);
+      alert('Ese video pesa ' + mb + ' MB y el máximo es 25 MB (si pasa, la revista no se publica).\n\n' +
+        'Podés achicarlo (por ejemplo con HandBrake o un compresor online, en MP4 de 720p) o subirlo a YouTube o Vimeo y pegar el link en la nota.');
+    }
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || t.type !== 'file') return;
+      var big = tooBig(t.files);
+      if (!big.length) return;
+      e.stopImmediatePropagation();
+      try { t.value = ''; } catch (x) {}
+      warn(big);
+    }, true);
+    document.addEventListener('drop', function (e) {
+      var big = tooBig(e.dataTransfer && e.dataTransfer.files);
+      if (!big.length) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      warn(big);
+    }, true);
+  } catch (e) {
+    if (window.console) console.error('Aviso de videos pesados:', e);
   }
 })();

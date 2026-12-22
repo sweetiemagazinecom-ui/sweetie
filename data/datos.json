@@ -41,54 +41,6 @@
       ]
     },
     {
-      "titulo": "Calendario",
-      "ubicacion": "izquierda",
-      "color": "",
-      "columnas": "1",
-      "items": [
-        {
-          "titulo": "Llegó el verano!!",
-          "respuesta": "Oficialmente hoy 21 de Diciembre a las 17:50 comienza el verano",
-          "detalle": "",
-          "imagen": "/uploads/pasted-image-1797821854943.png",
-          "link": "",
-          "fecha": "2026-12-21",
-          "hasta": "",
-          "repetir": true
-        },
-        {
-          "titulo": "Hoy es el día mundial de la meditación",
-          "respuesta": "Tomate tus cinco minutos, ponete buena música y medita!",
-          "detalle": "",
-          "imagen": "/uploads/pasted-image-1797821832557.png",
-          "link": "",
-          "fecha": "2026-12-21",
-          "hasta": "",
-          "repetir": true
-        },
-        {
-          "titulo": "Hoy es el día mundial del baloncesto",
-          "respuesta": "Manu Ginobili, Kobe Bryant y Michael Jordan son algunos referentes",
-          "detalle": "",
-          "imagen": "/uploads/pasted-image-1797821919234.png",
-          "link": "",
-          "fecha": "2026-12-21",
-          "hasta": "",
-          "repetir": true
-        },
-        {
-          "titulo": "Inicia la temporada capricornio!",
-          "respuesta": "Desde el 22 de diciembre al 20 de enero",
-          "detalle": "",
-          "imagen": "",
-          "link": "",
-          "fecha": "2026-12-22",
-          "hasta": "",
-          "repetir": true
-        }
-      ]
-    },
-    {
       "titulo": "Tránsito",
       "ubicacion": "final",
       "color": "",
@@ -147,33 +99,5 @@
   ],
   "cumpleTitulo": "Feliz cumpleaños",
   "cumpleBajada": "Hoy estas celebridades cumplen años",
-  "cumple": [
-    {
-      "nombre": "Madelyn Cline (29)",
-      "rol": "Actriz estadounidense",
-      "imagen": "/uploads/pasted-image-1797821972868.png",
-      "link": "",
-      "fecha": "2026-12-21",
-      "hasta": "",
-      "repetir": true
-    },
-    {
-      "nombre": "Samuel L Jackson  (78)",
-      "rol": "Actor estadounidense",
-      "imagen": "/uploads/pasted-image-1797822015881.png",
-      "link": "",
-      "fecha": "2026-12-21",
-      "hasta": "",
-      "repetir": true
-    },
-    {
-      "nombre": "Jane Fonda (89)",
-      "rol": "Actriz estadounidense",
-      "imagen": "/uploads/pasted-image-1797822082102.png",
-      "link": "",
-      "fecha": "2026-12-21",
-      "hasta": "",
-      "repetir": true
-    }
-  ]
+  "cumple": []
 }
