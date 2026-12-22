@@ -1,0 +1,22 @@
+{
+  "nombre": "22 de diciembre",
+  "fecha": "2026-12-22",
+  "repetir": true,
+  "grupos": [
+    {
+      "titulo": "Politica",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "¿Milei no quiere hablar de Lali?",
+          "respuesta": "El presidente le habría pedido a Pedro no hablar de la cantante",
+          "detalle": "Según Angel De Brito Milei pidió previo a la entrevista con Gelatina no hablar sobre la Lali Espósito",
+          "imagen": "/uploads/pasted-image-1797963043586.png",
+          "link": ""
+        }
+      ]
+    }
+  ],
+  "cumple": []
+}
