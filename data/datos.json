@@ -9,34 +9,62 @@
       "columnas": "1",
       "items": [
         {
-          "titulo": "Britney Spears",
-          "respuesta": "Superó los 61 millones de oyentes mensuales en Spotify",
-          "detalle": "Con este logro supera a artistas como Sabrina Carpenter y Beyoncé",
-          "imagen": "/uploads/pasted-image-1797805357999.png",
+          "titulo": "Britney Spears defiende a Justin",
+          "respuesta": "La cantante se refirió a Timberlake",
+          "detalle": "Tras el documental de su exnovio, Britney pidió que sus fans no lo atacaran",
+          "imagen": "/uploads/pasted-image-1797907618253.png",
           "link": "https://open.spotify.com/artist/26dSoYclwsYLMAKD3tpOr4",
-          "fecha": "",
+          "fecha": "2026-12-22",
           "hasta": "",
           "repetir": false
         },
         {
-          "titulo": "Beyoncé, Rihanna, Taylor y Adele",
-          "respuesta": "Las artistas estarian preparando estadios en Estados Unidos para iniciar su gira en 2027-2028",
-          "detalle": "",
-          "imagen": "/uploads/pasted-image-1797806672316.png",
+          "titulo": "Vuelve Fifth Harmony?",
+          "respuesta": "estarian preparando nueva musica",
+          "detalle": "Fuentes oficiales revelaron que el grupo musical estaria en un estudio en Londres",
+          "imagen": "/uploads/pasted-image-1797907634266.png",
           "link": "",
           "fecha": "",
           "hasta": "",
           "repetir": false
+        }
+      ]
+    },
+    {
+      "titulo": "Calendario",
+      "ubicacion": "izquierda",
+      "color": "",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Un día como hoy",
+          "respuesta": "En 1987 fallecia el músico luca prodan",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1797907650852.png",
+          "link": "",
+          "fecha": "2026-12-22",
+          "hasta": "",
+          "repetir": true
         },
         {
-          "titulo": "A los 86 años fallece Lance Henriksen",
-          "respuesta": "El actor era conocido por su rol en \"Aliens\" y \"Millenium\"",
+          "titulo": "Hoy es el dia nacional del empleado de farmacia",
+          "respuesta": "Si conoces a alguien, saludalo!",
           "detalle": "",
-          "imagen": "/uploads/pasted-image-1797823253321.png",
+          "imagen": "/uploads/pasted-image-1797907668118.png",
           "link": "",
-          "fecha": "",
+          "fecha": "2026-12-22",
           "hasta": "",
-          "repetir": false
+          "repetir": true
+        },
+        {
+          "titulo": "Inicia la temporada capricornio!",
+          "respuesta": "Desde el 22 de diciembre al 20 de enero",
+          "detalle": "",
+          "imagen": "",
+          "link": "",
+          "fecha": "2026-12-22",
+          "hasta": "",
+          "repetir": true
         }
       ]
     },
@@ -47,9 +75,9 @@
       "columnas": "1",
       "items": [
         {
-          "titulo": "Habrá paro",
-          "respuesta": "La CGT anunció un paro de cuatro horas",
-          "detalle": "La medida está prevista para ser realizada entre las 10 y las 14hrs pero contará con trenes, subtes y colectivos con funcionamiento normal.",
+          "titulo": "Concierto navideño en el subte",
+          "respuesta": "A partir de las 19hrs",
+          "detalle": "El evento tendrá lugar en la estación \"Constitución\" de la \"Linea C\"",
           "imagen": "",
           "link": "",
           "fecha": "",
@@ -59,38 +87,38 @@
       ]
     },
     {
-      "titulo": "ACOMPAÑA EL DÍA DE LA MEDITACIÓN con ESTOS TEMAS",
+      "titulo": "Acompaña este día con estos temas",
       "ubicacion": "derecha",
       "color": "",
       "columnas": "1",
       "items": [
         {
-          "titulo": "APROPIARTE DE TU PISADA",
-          "respuesta": "Despertar - claudia luchetti",
-          "detalle": "",
-          "imagen": "/uploads/pasted-image-1797876248082.png",
-          "link": "https://sweetie.sweetiemagazine-com.workers.dev/#nota-la-razon-de-la-pelea-de-lizardo-ponce-y-tini-stoessel",
-          "fecha": "",
+          "titulo": "La Rubia Tarada",
+          "respuesta": "Luca Prodan",
+          "detalle": "En honor al aniversario del fallecimiento del artista",
+          "imagen": "/uploads/pasted-image-1797907699503.png",
+          "link": "https://open.spotify.com/track/0RaRyvHA4z1VWq9BJhA65s?si=X5rJs1u_TvKaS0TNAvnzOw&utm_source=copy-link&sci=spotify%3Acard-config%3A6FQUW22eymXSLncnIQPbH7",
+          "fecha": "2026-12-22",
           "hasta": "",
           "repetir": false
         },
         {
-          "titulo": "Dejar de pensar demasiado",
-          "respuesta": "Psicología al desnudo",
-          "detalle": "",
-          "imagen": "/uploads/pasted-image-1797876397613.png",
-          "link": "https://open.spotify.com/episode/2s9xotmpUgEbrR7mmGEC9m?si=4SZE2g2tQDiQzJfnyvLmhQ&utm_source=copy-link&sci=spotify%3Acard-config%3A6Vu3yTPo44PheFurTUeXH9",
-          "fecha": "",
+          "titulo": "Toxic",
+          "respuesta": "Britney Spears",
+          "detalle": "En honor a la \"Princesa del pop\"",
+          "imagen": "/uploads/pasted-image-1797907714083.png",
+          "link": "https://www.youtube.com/watch?v=LOZuxwVk7TU",
+          "fecha": "2026-12-22",
           "hasta": "",
           "repetir": false
         },
         {
-          "titulo": "QUIETO",
-          "respuesta": "SANTI TALLEDO",
-          "detalle": "",
-          "imagen": "/uploads/pasted-image-1797876545162.png",
-          "link": "https://open.spotify.com/intl-es/track/6rvnikBhBnttCDtRWKe5Ai?si=c8739674296c4b70",
-          "fecha": "",
+          "titulo": "Me too",
+          "respuesta": "Meghan Trainor",
+          "detalle": "A pura manifestación!",
+          "imagen": "/uploads/pasted-image-1797907728887.png",
+          "link": "https://www.youtube.com/watch?v=qDRORgoZxZU",
+          "fecha": "2026-12-22",
           "hasta": "",
           "repetir": false
         }
@@ -99,5 +127,33 @@
   ],
   "cumpleTitulo": "Feliz cumpleaños",
   "cumpleBajada": "Hoy estas celebridades cumplen años",
-  "cumple": []
+  "cumple": [
+    {
+      "nombre": "Meghan trainor (33)",
+      "rol": "cantante estadounidense",
+      "imagen": "/uploads/pasted-image-1797907742435.png",
+      "link": "https://open.spotify.com/artist/6JL8zeS1NmiOftqZTRgdTz",
+      "fecha": "2026-12-22",
+      "hasta": "",
+      "repetir": true
+    },
+    {
+      "nombre": "Joshua Bassett (27)",
+      "rol": "Actor y músico estadounidense",
+      "imagen": "/uploads/pasted-image-1797907760053.png",
+      "link": "https://open.spotify.com/artist/4VdV2qRAYBLINR6uU72V1J",
+      "fecha": "2026-12-22",
+      "hasta": "",
+      "repetir": true
+    },
+    {
+      "nombre": "Chris Olsen (29)",
+      "rol": "Influencer estadounidense",
+      "imagen": "/uploads/pasted-image-1797907774386.png",
+      "link": "https://www.instagram.com/chrisolsen/?hl=en",
+      "fecha": "2026-12-22",
+      "hasta": "",
+      "repetir": true
+    }
+  ]
 }
