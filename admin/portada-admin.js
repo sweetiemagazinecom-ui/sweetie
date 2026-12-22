@@ -450,7 +450,7 @@
         });
         var bd = (Array.isArray(D.cumple) ? D.cumple : []).filter(function (p) { return p && p.nombre; });
         var side = bd.length || G.der.length;
-        var bar = h('div', { className: 'pvbar' }, 'Vista previa de Datos, tal como se ve en la revista.');
+        var bar = h('div', { className: 'pvbar' }, 'Vista previa de Datos. Acá se ven todos los casilleros; en la revista cada uno sale solo el día que programaste.');
         if (!G.izq.length && !side && !G.fin.length) return h('div', { className: 'pvroot' }, bar, h('div', { className: 'pvbar' }, 'Todavía no hay casilleros para mostrar.'));
         var tc = ok(D.colorTitulos) || '#8F5F9C', rc = ok(D.colorRespuestas) || '#205C8A';
         var w = window.innerWidth, pane = w < 900 ? w : (w - 250) / 2;
@@ -471,7 +471,6 @@
     });
     CMS.registerPreviewStyle('.datos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 48px;align-items:start}.dleft{min-width:0}.datos.solo,.datos.noleft{grid-template-columns:1fr}.dbd .dgrp{margin-top:34px}.dbd .dgh{font-size:24px;margin-bottom:14px}.dfull{grid-column:1/-1;margin-top:48px;padding-top:32px;border-top:1px solid var(--rule)}.dfull .dgrp+.dgrp{margin-top:36px}.dgrp+.dgrp{margin-top:44px}.dgh{margin:0 0 18px;font-family:var(--head);font-weight:600;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;color:var(--dtc,var(--link))}.dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 32px}.dgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.dbox{display:flex;align-items:center;gap:18px;min-width:0}.dimg{flex:none;width:96px;height:96px;border-radius:20px;overflow:hidden;background:var(--paper-2)}.dimg img{width:100%;height:100%;object-fit:cover}.dtxt{display:block;min-width:0}.dt{display:block;font-family:var(--head);font-weight:600;font-size:clamp(18px,2vw,22px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}.dr{display:block;margin-top:6px;overflow-wrap:anywhere;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--drc,var(--accent))}.dd{display:block;margin-top:4px;white-space:pre-line;font-size:14px;line-height:1.4;color:var(--ink-2)}a.dbox:hover .dt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.dbd{border-left:1px solid var(--rule);padding-left:32px}.dbh{margin:0;font-family:var(--head);font-weight:600;font-size:26px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase}.dbs{margin:6px 0 0;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--drc,var(--accent))}.dbd ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px}.dbox.sm{gap:14px}.dbox.sm .dimg{width:64px;height:64px;border-radius:16px}.dbox.sm .dt{font-size:17px;letter-spacing:.03em}.dbox.sm .dr{font-size:12px;margin-top:4px}.dt+.dr{margin-top:6px}.dbox .dr:first-child{margin-top:0}', { raw: true });
     CMS.registerPreviewTemplate('datos', DatosPreview);
-    CMS.registerPreviewTemplate('dias', DatosPreview);
   } catch (e) {
     if (window.console) console.error('Vista previa de Datos:', e);
   }
@@ -505,5 +504,107 @@
     }, true);
   } catch (e) {
     if (window.console) console.error('Aviso de videos pesados:', e);
+  }
+})();
+
+/* ---------- 7) Cuando falla un guardado: explica qué pasó y qué archivos se estaban subiendo ---------- */
+(function () {
+  try {
+    var LAST = null;
+    var origFetch = window.fetch ? window.fetch.bind(window) : null;
+    if (!origFetch) return;
+    function mb(n) { var m = n / 1048576; return (m >= 10 ? Math.round(m) : Math.round(m * 10) / 10).toString().replace('.', ',') + ' MB'; }
+    function parseCommit(init) {
+      try {
+        var b = init && init.body; if (typeof b !== 'string' || b.indexOf('fileChanges') < 0) return null;
+        var j = JSON.parse(b), fc = j && j.variables && j.variables.input && j.variables.input.fileChanges; if (!fc) return null;
+        var files = (fc.additions || []).map(function (a) {
+          var c = String(a.contents || ''), pad = (c.match(/=+$/) || [''])[0].length;
+          return { path: String(a.path || ''), bytes: Math.max(0, Math.floor(c.length * 3 / 4) - pad) };
+        });
+        return { files: files, error: null };
+      } catch (e) { return null; }
+    }
+    window.fetch = function (url, init) {
+      var u = typeof url === 'string' ? url : ((url && url.url) || '');
+      var info = /graphql/i.test(u) ? parseCommit(init) : null;
+      var p = origFetch.apply(null, arguments);
+      if (!info) return p;
+      return p.then(function (r) {
+        if (r.ok) {
+          return r.clone().json().then(function (j) {
+            if (j && j.errors && j.errors.length) { info.error = { kind: 'graphql', msg: j.errors.map(function (e) { return e.message; }).join(' | ') }; LAST = info; }
+            else LAST = null;
+            return r;
+          }).catch(function () { LAST = null; return r; });
+        }
+        return r.clone().text().then(function (t) { info.error = { kind: 'http', status: r.status, msg: String(t).slice(0, 300) }; LAST = info; return r; })
+          .catch(function () { info.error = { kind: 'http', status: r.status, msg: '' }; LAST = info; return r; });
+      }, function (e) { info.error = { kind: 'network', msg: String((e && e.message) || e) }; LAST = info; throw e; });
+    };
+
+    function cause(err) {
+      if (!err) return 'No pude ver el motivo exacto.';
+      if (err.kind === 'network') return 'No se pudo enviar el guardado a GitHub porque se cortó la conexión. Pasa con internet inestable o cuando los archivos nuevos pesan mucho.';
+      if (err.kind === 'graphql') return 'GitHub respondió con un error al guardar.';
+      var s = err.status;
+      if (s === 401) return 'GitHub no reconoce tu sesión (se venció). Cerrá sesión en el panel y volvé a entrar.';
+      if (s === 403) return 'GitHub rechazó el guardado (falta de permiso o límite de uso). Esperá unos minutos y probá de nuevo.';
+      if (s === 404) return 'GitHub no encontró el repositorio, o tu cuenta no tiene permiso para guardar en él.';
+      if (s === 413) return 'Lo que se quiso guardar es demasiado grande para GitHub.';
+      if (s === 502 || s === 503 || s === 504) return 'GitHub tardó demasiado o está con problemas. Probá de nuevo; si son muchos archivos, guardá de a pocos.';
+      return 'GitHub respondió con el error ' + s + '.';
+    }
+    function flag(f) {
+      var ext = (f.path.split('.').pop() || '').toLowerCase(), m = f.bytes / 1048576;
+      if (/^(mp4|mov|m4v|webm|avi|mkv)$/.test(ext)) { if (m > 25) return ' ⚠ pasa el máximo de 25 MB'; if (m > 10) return ' ⚠ muy pesado'; return ''; }
+      if (m > 8) return ' ⚠ muy pesada';
+      if (m > 4) return ' ⚠ pesada';
+      return '';
+    }
+    function build() {
+      var box = document.createElement('div');
+      box.setAttribute('data-sw-detail', '1');
+      box.style.cssText = 'margin:12px 0 0;padding:12px 14px;background:rgba(194,80,110,.10);border-left:3px solid #C2506E;border-radius:6px;font:14px/1.5 system-ui,sans-serif;max-height:42vh;overflow:auto;text-align:left';
+      function line(txt, bold, small) { var d = document.createElement('div'); d.textContent = txt; if (bold) d.style.fontWeight = '700'; if (small) { d.style.fontSize = '12px'; d.style.opacity = '.75'; d.style.wordBreak = 'break-word'; } d.style.marginTop = '6px'; box.appendChild(d); return d; }
+      var head = line('Qué pasó', true); head.style.marginTop = '0';
+      if (!LAST) {
+        line('No pude ver qué archivos se estaban guardando. Revisá tu conexión y probá guardar de nuevo; si la nota tiene muchas imágenes, guardá primero con pocas y agregá el resto después.');
+        return box;
+      }
+      line(cause(LAST.error));
+      var files = LAST.files.filter(function (f) { return !/\.(json|md|ya?ml)$/i.test(f.path); }).sort(function (a, b) { return b.bytes - a.bytes; });
+      if (!files.length) line('En este guardado no se estaba subiendo ninguna imagen ni archivo nuevo, así que el problema no es una imagen.');
+      else {
+        var total = files.reduce(function (s, f) { return s + f.bytes; }, 0);
+        line('Se estaban guardando ' + files.length + (files.length === 1 ? ' archivo nuevo' : ' archivos nuevos') + ' (' + mb(total) + ' en total), de más pesado a más liviano:', true);
+        files.slice(0, 10).forEach(function (f) {
+          var d = document.createElement('div'); d.style.cssText = 'margin-top:3px;padding-left:10px;word-break:break-word';
+          d.textContent = '• ' + f.path.replace(/^\/+/, '') + ' — ' + mb(f.bytes) + flag(f); box.appendChild(d);
+        });
+        if (files.length > 10) line('… y ' + (files.length - 10) + ' más.', false, true);
+        var heavy = files.filter(function (f) { return flag(f); }).length;
+        if (heavy) line('Los marcados con ⚠ son los más probables. Achicalos antes de subirlos, o guardá la nota con pocos archivos por vez.');
+        else if (total > 20 * 1048576) line('El total es grande. Guardá la nota con pocas imágenes por vez y agregá el resto después.');
+      }
+      if (LAST.error && LAST.error.msg) line('Detalle técnico: ' + LAST.error.msg, false, true);
+      return box;
+    }
+    function enhance(dlg) {
+      if (dlg.getAttribute('data-sw-done')) return;
+      var t = dlg.innerText || '';
+      if (!/error while saving|saving the entry|al guardar la entrada/i.test(t)) return;
+      dlg.setAttribute('data-sw-done', '1');
+      var box = build();
+      var ok = [].filter.call(dlg.querySelectorAll('button'), function (b) { return /^(ok|aceptar)$/i.test((b.innerText || '').trim()); })[0];
+      if (ok && ok.parentElement && ok.parentElement.parentElement) ok.parentElement.parentElement.insertBefore(box, ok.parentElement);
+      else dlg.appendChild(box);
+    }
+    setInterval(function () {
+      var ds = document.querySelectorAll('dialog[open],[role="dialog"],[role="alertdialog"]');
+      for (var i = 0; i < ds.length; i++) enhance(ds[i]);
+    }, 300);
+  } catch (e) {
+    if (window.console) console.error('Detalle de errores:', e);
   }
 })();
