@@ -459,20 +459,19 @@ function home(){
   var lead=pick(P.lead)[0]||news.filter(function(a){return a.featured})[0]||news[0];used.push(lead);
   var below=take(pick(P.secondary),3);
   var side=take(pick(P.side),3);
-  var cardSel=take(pick(P.card),1);
+  var cardSel=take(pick(P.card).concat(pick(P.card2)),2);
   var more=[];
   var custom=(Array.isArray(P.blocks)?P.blocks:[]).map(function(b){b=b||{};var max=b.style==='fila'?4:(b.style==='lista'?6:3);return {b:b,items:take(pick(b.notes),max)}}).filter(function(x){return x.items.length});
   /* 2) los lugares que quedaron vacíos se completan con las notas más recientes (menos de un mes) */
   if(fill){
     var pool=news.filter(function(a){return recent(a)&&used.indexOf(a)<0});
     var fillTo=function(arr,max,needImg){pool.forEach(function(a){if(arr.length<max&&used.indexOf(a)<0&&(!needImg||a.image)){arr.push(a);used.push(a)}})};
-    fillTo(side,3,false);fillTo(cardSel,1,true);fillTo(below,3,true);
+    fillTo(side,3,false);fillTo(cardSel,2,true);fillTo(below,3,true);
   }
-  var sc=cardSel[0];
   var h='<div class="front"><div class="lcol"><a class="lead" href="'+href(lead)+'">'+ph(lead,true)+vol(lead)+'<h2 class="h">'+esc(lead.title)+'</h2>'+(lead.dek?'<p class="dek">'+esc(lead.dek)+'</p>':'')+'<div class="meta">Por '+esc(lead.author||'Julieta Ochoa')+' · '+esc(fdate(lead.date))+'</div></a>'+
     (below.length?'<div class="leadmore">'+below.map(function(a){return card(a)}).join('')+'</div>':'')+'</div>';
   h+='<aside class="side"><h2 class="blockhead">Lo último</h2>'+(side.length?'<ul class="latest">'+side.map(function(a){return '<li><a href="'+href(a)+'"><time datetime="'+esc(a.date)+'">'+esc(sdate(a.date))+'</time>'+vol(a)+'<h3 class="h">'+esc(a.title)+'</h3></a></li>'}).join('')+'</ul>':'<p class="meta">Muy pronto, más notas.</p>')+
-    (sc?'<a class="scard" href="'+href(sc)+'">'+ph(sc)+vol(sc)+'<h3 class="h">'+esc(sc.title)+'</h3></a>':'')+'</aside></div>';
+    cardSel.map(function(sc){return '<a class="scard" href="'+href(sc)+'">'+ph(sc)+vol(sc)+'<h3 class="h">'+esc(sc.title)+'</h3></a>'}).join('')+'</aside></div>';
   if(more.length)h+='<div class="row">'+more.map(function(a){return card(a)}).join('')+'</div>';
   custom.forEach(function(x){h+=blockHTML(x.b,x.items)});
   if(P.autoSections!==false){
