@@ -189,6 +189,17 @@ collections:
       - title
       required: false
       hint: Ocupa el resto de la columna de la derecha, debajo de Lo último. Tiene que tener imagen principal.
+    - name: card2
+      label: 4b. Otra nota con foto, debajo de la anterior (para llenar el espacio de la derecha)
+      widget: relation
+      collection: notas
+      value_field: title
+      search_fields:
+      - title
+      display_fields:
+      - title
+      required: false
+      hint: Opcional. Si la dejás vacía y "Completar solo los lugares vacíos" está prendido, se llena sola con una nota reciente con foto.
     - name: blocks
       label: 5. Bloques extra (en el orden en que aparecen)
       label_singular: bloque

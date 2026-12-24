@@ -52,7 +52,7 @@
       used.push(lead);
       var below = take(pick(P.secondary), 3);
       var side = take(pick(P.side), 3);
-      var cardSel = take(pick(P.card), 1);
+      var cardSel = take(pick(P.card).concat(pick(P.card2)), 2);
       var more = [];
       var custom = (Array.isArray(P.blocks) ? P.blocks : []).map(function (b) {
         b = b || {};
@@ -66,9 +66,9 @@
             if (a.length < max && used.indexOf(n) < 0 && (!needImg || n.image)) { a.push(n); used.push(n); auto[n.id] = true; }
           });
         };
-        fillTo(side, 3, false); fillTo(cardSel, 1, true); fillTo(below, 3, true);
+        fillTo(side, 3, false); fillTo(cardSel, 2, true); fillTo(below, 3, true);
       }
-      return { lead: lead, below: below, side: side, card: cardSel[0] || null, more: more, custom: custom, auto: auto, missing: missing, autoSections: P.autoSections !== false };
+      return { lead: lead, below: below, side: side, card: cardSel[0] || null, card2: cardSel[1] || null, more: more, custom: custom, auto: auto, missing: missing, autoSections: P.autoSections !== false };
     }
 
     function imgUrl(a) { return window.location.origin + '/' + String(a.image).replace(/^\//, ''); }
@@ -126,7 +126,8 @@
             C.side.length ? h('ul', { className: 'latest' }, C.side.map(function (a) {
               return h('li', { key: a.id }, h('time', null, sdate(a.date)), vol(a), h('h3', { className: 'h' }, a.title, tg(C, a)));
             })) : h('p', { className: 'meta' }, 'Sin notas en Lo último.'),
-            C.card ? h('div', { className: 'scard' }, ph(C.card), vol(C.card), h('h3', { className: 'h' }, C.card.title, tg(C, C.card))) : null));
+            C.card ? h('div', { className: 'scard' }, ph(C.card), vol(C.card), h('h3', { className: 'h' }, C.card.title, tg(C, C.card))) : null,
+            C.card2 ? h('div', { className: 'scard' }, ph(C.card2), vol(C.card2), h('h3', { className: 'h' }, C.card2.title, tg(C, C.card2))) : null));
         return h('div', { className: 'pvroot' },
           h('div', { className: 'pvbar' }, 'Vista previa de la portada. "auto" = lo completó el sitio solo.'),
           C.missing.length ? h('div', { className: 'pvwarn' }, 'No se encontró o no está publicada: ' + C.missing.join(', ')) : null,
@@ -606,5 +607,107 @@
     }, 300);
   } catch (e) {
     if (window.console) console.error('Detalle de errores:', e);
+  }
+})();
+
+/* ---------- 8) Achica solas las imágenes pesadas al subirlas (menos peso = guardados rápidos y sin cortes) ---------- */
+(function () {
+  try {
+    var MAXSIDE = 1600, QUALITY = 0.85, MINBYTES = 350 * 1024, busy = false;
+    function isImg(f) { return /^image\/(png|jpeg|webp)$/i.test(f.type || '') || /\.(png|jpe?g|webp)$/i.test(f.name || ''); }
+    function mb(n) { return n >= 1048576 ? (Math.round(n / 104857.6) / 10).toString().replace('.', ',') + ' MB' : Math.round(n / 1024) + ' KB'; }
+    function toast(t) {
+      var d = document.createElement('div'); d.textContent = t;
+      d.setAttribute('popover', 'manual');
+      d.style.cssText = 'margin:0;inset:auto auto 24px 50%;transform:translateX(-50%);border:0;background:#222;color:#fff;padding:10px 16px;border-radius:8px;font:14px system-ui,sans-serif;max-width:90vw';
+      document.body.appendChild(d); try { d.showPopover(); } catch (e) {}
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 4500);
+    }
+    function load(file) {
+      return new Promise(function (res, rej) {
+        var u = URL.createObjectURL(file), im = new Image();
+        im.onload = function () { URL.revokeObjectURL(u); res(im); };
+        im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('no se pudo leer')); };
+        im.src = u;
+      });
+    }
+    /* devuelve el mismo archivo si ya está liviano, o uno achicado */
+    function compress(file) {
+      if (!isImg(file)) return Promise.resolve(file);
+      return load(file).then(function (im) {
+        var w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, MAXSIDE / Math.max(w, h));
+        if (s === 1 && file.size <= MINBYTES) return file;
+        var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+        var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        var x = c.getContext('2d'); x.drawImage(im, 0, 0, cw, ch);
+        var alpha = false;
+        try { var d = x.getImageData(0, 0, cw, ch).data; for (var i = 3; i < d.length; i += 4) { if (d[i] < 250) { alpha = true; break; } } } catch (e) {}
+        var type = alpha ? 'image/png' : 'image/jpeg';
+        return new Promise(function (res) {
+          c.toBlob(function (b) {
+            if (!b || b.size >= file.size) { res(file); return; }
+            var name = (file.name || 'imagen').replace(/\.[^.]+$/, '') + (alpha ? '.png' : '.jpg');
+            var f = new File([b], name, { type: type, lastModified: Date.now() });
+            f.__swSaved = { before: file.size, after: b.size };
+            res(f);
+          }, type, QUALITY);
+        });
+      }).catch(function () { return file; });
+    }
+    function report(list) {
+      var b = 0, a = 0, n = 0;
+      list.forEach(function (f) { if (f && f.__swSaved) { b += f.__swSaved.before; a += f.__swSaved.after; n++; } });
+      if (n) toast((n === 1 ? 'Imagen achicada: ' : n + ' imágenes achicadas: ') + mb(b) + ' → ' + mb(a));
+    }
+    function needs(files) { return [].some.call(files || [], function (f) { return isImg(f) && !f.__swSaved; }); }
+
+    /* 1) elegir archivos con "Browse" / "Upload" */
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (busy || !t || t.type !== 'file' || !t.files || !t.files.length || !needs(t.files)) return;
+      e.stopImmediatePropagation();
+      var files = [].slice.call(t.files);
+      Promise.all(files.map(compress)).then(function (out) {
+        var dt = new DataTransfer(); out.forEach(function (f) { dt.items.add(f); });
+        busy = true;
+        try { t.files = dt.files; t.dispatchEvent(new Event('change', { bubbles: true })); } finally { busy = false; }
+        report(out);
+      }).catch(function () {
+        busy = true; try { t.dispatchEvent(new Event('change', { bubbles: true })); } finally { busy = false; }
+      });
+    }, true);
+
+    /* 2) arrastrar y soltar, o pegar con Ctrl+V: no se pueden achicar solas, así que solo avisamos si pesan mucho */
+    var lastWarn = 0;
+    function warnHeavy(files) {
+      var big = [].filter.call(files || [], function (f) { return isImg(f) && f.size > 1.5 * 1048576; })[0];
+      if (!big || Date.now() - lastWarn < 8000) return;
+      lastWarn = Date.now();
+      toast('Esa imagen pesa ' + mb(big.size) + '. Para que se achique sola y guarde rápido, usá el botón Browse o Paste en vez de arrastrar o pegar con Ctrl+V.');
+    }
+    document.addEventListener('drop', function (e) { if (!busy && e.dataTransfer) warnHeavy(e.dataTransfer.files); }, true);
+    document.addEventListener('paste', function (e) { if (!busy && e.clipboardData) warnHeavy(e.clipboardData.files); }, true);
+
+    /* 3) botón "Paste" (pegar imagen del portapapeles) */
+    if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
+      var origRead = navigator.clipboard.read.bind(navigator.clipboard);
+      navigator.clipboard.read = function () {
+        return origRead().then(function (items) {
+          return Promise.all(items.map(function (it) {
+            var t = [].filter.call(it.types, function (x) { return /^image\/(png|jpeg|webp)$/.test(x); })[0];
+            if (!t) return it;
+            return it.getType(t).then(function (b) {
+              return compress(new File([b], 'pegada.' + t.split('/')[1], { type: t })).then(function (f) {
+                if (!f.__swSaved) return it;
+                report([f]);
+                return { types: [f.type], getType: function () { return Promise.resolve(f); } };
+              });
+            }).catch(function () { return it; });
+          }));
+        });
+      };
+    }
+  } catch (e) {
+    if (window.console) console.error('Achicar imágenes:', e);
   }
 })();
