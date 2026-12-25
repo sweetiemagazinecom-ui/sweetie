@@ -1,0 +1,76 @@
+{
+  "nombre": "25 de Diciembre",
+  "fecha": "2026-12-25",
+  "repetir": true,
+  "grupos": [
+    {
+      "titulo": "Entretenimiento",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Salio el poster oficial para Bridgerton",
+          "respuesta": "La serie se estrenará el 13 de Mayo en Netflix",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798214064850.jpeg",
+          "link": ""
+        },
+        {
+          "titulo": "Netflix publica el teaser de sus estrenos 2027",
+          "respuesta": "",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798214718502.jpeg",
+          "link": "https://x.com/DiscussingFilm/status/2136482611828568117?s=20"
+        }
+      ]
+    },
+    {
+      "titulo": "Transporte",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Trenes",
+          "respuesta": "Tren Sarmiento",
+          "detalle": "El transporte público en el AMBA y la zona norte/interior bonaerense opera con cronograma de feriado/domingo y frecuencias reducidas, con una alerta principal por el Tren Sarmiento",
+          "imagen": "/uploads/pasted-image-1798214529580.jpeg",
+          "link": ""
+        },
+        {
+          "titulo": "Colectivos",
+          "respuesta": "Frecuencia Reducida",
+          "detalle": "Frecuencias reducidas todo el día, con esperas más largas en recorridos barriales y nocturnos.",
+          "imagen": "/uploads/pasted-image-1798214510444.jpeg",
+          "link": ""
+        },
+        {
+          "titulo": "Subtes",
+          "respuesta": "B,C Y E con estaciones cerradas",
+          "detalle": "Funcionan de 8:00 a 22:00 el subte y de 8:00 a 21:00 el Premetro (cronograma de feriado).",
+          "imagen": "/uploads/pasted-image-1798214565604.png",
+          "link": "https://buenosaires.gob.ar/inicio/"
+        }
+      ]
+    }
+  ],
+  "cumple": [
+    {
+      "nombre": "Justin Trudeau",
+      "rol": "Lider político",
+      "imagen": "/uploads/pasted-image-1798214108203.jpeg",
+      "link": ""
+    },
+    {
+      "nombre": "Nicolás Occhiato",
+      "rol": "Conductor y Productor de TV",
+      "imagen": "/uploads/pasted-image-1798214162720.jpeg",
+      "link": "https://www.instagram.com/nicoocchiato/?hl=en"
+    },
+    {
+      "nombre": "Rachel Keller",
+      "rol": "Actriz estadounidense",
+      "imagen": "/uploads/pasted-image-1798214221741.png",
+      "link": ""
+    }
+  ]
+}
