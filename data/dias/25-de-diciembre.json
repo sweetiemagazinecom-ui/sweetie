@@ -58,6 +58,20 @@
           "link": "https://buenosaires.gob.ar/inicio/"
         }
       ]
+    },
+    {
+      "titulo": "Clima",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Peligro por alerta naranja en CABA",
+          "respuesta": "Lluvias, Granizo y ráfagas de viento",
+          "detalle": "",
+          "imagen": "",
+          "link": ""
+        }
+      ]
     }
   ],
   "cumple": [
