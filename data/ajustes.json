@@ -2,6 +2,7 @@
   "name": "Sweetie",
   "tagline": "Tu mundo en términos pop",
   "about": "Revista digital de la Ciudad Autonoma de Buenos Aires. Especialistas en música, cine y series, medios y cultura.",
+  "siteUrl": "https://sweetie.sweetiemagazine-com.workers.dev",
   "sections": [
     "Actualidad",
     "Música",
@@ -17,7 +18,8 @@
     "Política",
     "Cocina y recetas",
     "Policiales",
-    "Datos"
+    "Datos",
+    "Internacional"
   ],
   "topSections": [
     "Actualidad",
