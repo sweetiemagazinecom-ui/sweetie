@@ -2,8 +2,10 @@
   "kicker": "Paraguay",
   "title": "La cárcel que se transformó en un refugio de animales",
   "dek": "Debido a la crisis climática que afronta el territorio, una cárcel para mujeres se convirtió en un hogar para aquellos animales desamparados.",
-  "category": "Actualidad",
-  "also": [],
+  "category": "Internacional",
+  "also": [
+    "Actualidad"
+  ],
   "date": "2026-12-26",
   "time": "11:17",
   "draft": true,
