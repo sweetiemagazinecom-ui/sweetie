@@ -29,8 +29,14 @@ const datosDias = fs.existsSync(ddir) ? fs.readdirSync(ddir).filter(f => f.endsW
   try { return JSON.parse(fs.readFileSync(path.join(ddir, f), 'utf8')); }
   catch (e) { console.warn('Día con error, se omite:', f, e.message); return null; }
 }).filter(Boolean).sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || ''))) : [];
-fs.writeFileSync(path.join(root, 'data', 'notas.json'), JSON.stringify(Object.assign({}, ajustes, { articles, datosDias }), null, 2));
-console.log('Sweetie: ' + articles.length + ' notas, ' + (ajustes.links || []).length + ' links y ' + datosDias.length + ' días de datos combinados en data/notas.json');
+// Anuncios (publicidad): un archivo por anuncio en data/anuncios.
+const adir = path.join(root, 'data', 'anuncios');
+const anuncios = fs.existsSync(adir) ? fs.readdirSync(adir).filter(f => f.endsWith('.json')).map(f => {
+  try { const x = JSON.parse(fs.readFileSync(path.join(adir, f), 'utf8')); x.id = f.replace(/\.json$/, ''); return x; }
+  catch (e) { console.warn('Anuncio con error, se omite:', f, e.message); return null; }
+}).filter(Boolean) : [];
+fs.writeFileSync(path.join(root, 'data', 'notas.json'), JSON.stringify(Object.assign({}, ajustes, { articles, datosDias, anuncios }), null, 2));
+console.log('Sweetie: ' + articles.length + ' notas, ' + (ajustes.links || []).length + ' links y ' + datosDias.length + ' días de datos y ' + anuncios.length + ' anuncios combinados en data/notas.json');
 
 // Páginas de vista previa para compartir (X/Twitter, WhatsApp, Facebook...): una por nota, en /n/<nota>.
 // Las redes no ejecutan la revista, así que necesitan una página con la imagen y el texto ya escritos.

@@ -636,6 +636,93 @@ collections:
       label: Link (opcional)
       widget: string
       required: false
+- name: anuncios
+  label: Anuncios (publicidad)
+  label_singular: anuncio
+  folder: data/anuncios
+  format: json
+  extension: json
+  create: true
+  delete: true
+  identifier_field: nombre
+  slug: '{{nombre}}'
+  summary: '{{nombre}}'
+  thumbnail: imagen
+  editor:
+    preview: true
+  sortable_fields:
+  - nombre
+  - desde
+  description: Cargá cada anuncio con su imagen, su texto y a dónde lleva. Elegís en qué lugar de la revista sale y durante qué fechas. Siempre se muestra con la etiqueta "Publicidad".
+  fields:
+  - name: nombre
+    label: Nombre del anuncio (es solo para vos, por ejemplo Banner Nike diciembre)
+    widget: string
+  - name: activo
+    label: Activo (si lo apagás, no se muestra)
+    widget: boolean
+    default: true
+    required: false
+  - name: ubicacion
+    label: Dónde sale
+    widget: select
+    default: portada
+    options:
+    - label: En la portada, debajo de las notas principales
+      value: portada
+    - label: Dentro de las notas, después de un párrafo
+      value: nota-medio
+    - label: Al final de cada nota, antes de "Te puede interesar"
+      value: nota-final
+    hint: Si cargás varios anuncios para el mismo lugar, en cada visita sale uno distinto, al azar.
+  - name: parrafo
+    label: Después de qué párrafo (solo para "Dentro de las notas")
+    widget: number
+    value_type: int
+    min: 1
+    max: 30
+    default: 3
+    required: false
+  - name: imagen
+    label: Imagen del anuncio (opcional)
+    widget: image
+    required: false
+    hint: Si cargás solo la imagen, se ve como un banner de ancho completo (por ejemplo 1200 x 300). Si agregás texto, la imagen va al costado.
+  - name: titulo
+    label: Título (opcional)
+    widget: string
+    required: false
+  - name: texto
+    label: Texto (opcional)
+    widget: text
+    required: false
+  - name: boton
+    label: Texto del botón (opcional, por ejemplo Ver más)
+    widget: string
+    required: false
+  - name: link
+    label: A dónde lleva (link completo, con https://)
+    widget: string
+  - name: etiqueta
+    label: Etiqueta que se ve arriba del anuncio
+    widget: string
+    default: Publicidad
+    required: false
+    hint: Se recomienda dejar "Publicidad" o poner "Contenido patrocinado".
+  - name: desde
+    label: Mostrar desde el día (opcional)
+    widget: datetime
+    format: YYYY-MM-DD
+    date_format: DD/MM/YYYY
+    time_format: false
+    required: false
+  - name: hasta
+    label: Mostrar hasta el día inclusive (opcional)
+    widget: datetime
+    format: YYYY-MM-DD
+    date_format: DD/MM/YYYY
+    time_format: false
+    required: false
 slug:
   encoding: ascii
   clean_accents: true

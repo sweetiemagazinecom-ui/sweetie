@@ -253,6 +253,19 @@ a.dbox:hover .dt{text-decoration:underline;text-decoration-thickness:1px;text-un
 .fuentes a{color:var(--link);text-decoration:underline}
 .related{margin-top:48px}
 .related .row{margin-top:0;padding-top:0;border-top:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+/* publicidad */
+.ad{margin:32px 0;padding:12px 0;border-block:1px solid var(--rule);font-family:var(--ui);clear:both}
+.ad-tag{display:block;margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.ad-box{display:flex;gap:16px;align-items:center;color:inherit;text-decoration:none!important}
+.ad-banner .ad-box{display:block}
+.ad-banner img{width:100%;height:auto;border-radius:12px}
+.ad-card .ad-box{background:var(--paper-2);padding:12px;border-radius:12px}
+.ad-card img{flex:none;width:150px;height:150px;object-fit:cover;border-radius:10px;margin:0}
+.ad-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ad-txt b{font-family:var(--head);font-size:21px;font-weight:600;line-height:1.2}
+.ad-txt span{font-size:15px;line-height:1.45;color:var(--ink-2)}
+.ad-btn{align-self:flex-start;margin-top:4px;padding:8px 16px;border-radius:999px;background:var(--band-deep);color:#fff;font-style:normal;font-size:14px;font-weight:600}
+@media (max-width:560px){.ad-card .ad-box{flex-direction:column;align-items:stretch}.ad-card img{width:100%;height:auto;aspect-ratio:16/9}}
 /* pie */
 footer{margin-top:0;background:var(--ink);color:var(--paper)}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:28px;padding-block:36px 24px}
@@ -457,6 +470,34 @@ function blockHTML(b,items){
   else inner=items.length===1?'<div class="list">'+listItem(items[0])+'</div>':'<div class="secgrid">'+items.map(function(a,i){return card(a,i===0?'big':'')}).join('')+'</div>';
   return '<section class="sec">'+head+inner+'</section>';
 }
+/* ---- publicidad: anuncios que cargás en el panel (Anuncios) ---- */
+function adOK(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:''}
+function adsFor(spot){
+  var today=dToday();
+  return (Array.isArray(DATA.anuncios)?DATA.anuncios:[]).filter(function(x){
+    if(!x||x.activo===false||x.ubicacion!==spot||!adOK(x.link))return false;
+    var d=String(x.desde||'').slice(0,10),h=String(x.hasta||'').slice(0,10);
+    if(d&&today<d)return false;if(h&&today>h)return false;return true;
+  });
+}
+function adHTML(x){
+  var img=String(x.imagen||'').trim(),t=x.titulo||'',tx=x.texto||'',bt=x.boton||'',tag=x.etiqueta||'Publicidad',card=!!(t||tx||bt);
+  var inner=(img?'<img src="'+esc(img.replace(/^\//,''))+'" alt="'+esc(t||x.nombre||'')+'" loading="lazy">':'')+
+    (card?'<span class="ad-txt">'+(t?'<b>'+esc(t)+'</b>':'')+(tx?'<span>'+esc(tx)+'</span>':'')+(bt?'<em class="ad-btn">'+esc(bt)+'</em>':'')+'</span>':'');
+  if(!inner)return '';
+  return '<aside class="ad '+(card?'ad-card':'ad-banner')+'" data-ad="1" aria-label="'+esc(tag)+'"><span class="ad-tag">'+esc(tag)+'</span><a class="ad-box" href="'+esc(adOK(x.link))+'" target="_blank" rel="sponsored noopener">'+inner+'</a></aside>';
+}
+function adRand(l){return l.length?l[Math.floor(Math.random()*l.length)]:null}
+function adPick(spot){var x=adRand(adsFor(spot));return x?adHTML(x):''}
+/* mete el anuncio después del párrafo N (sin partir citas ni listas) */
+function adInBody(html,x){
+  var n=Math.max(1,parseInt(x.parrafo,10)||3),parts=html.split('</p>'),count=parts.length-1;
+  if(count<2)return html;
+  var idx=Math.min(n,count-1),pos=0;
+  for(var i=0;i<idx;i++)pos+=parts[i].length+4;
+  var rest=html.slice(pos),m=rest.match(/^(\s*<\/(?:blockquote|li|ul|ol)>)+/);if(m)pos+=m[0].length;
+  return html.slice(0,pos)+adHTML(x)+html.slice(pos);
+}
 function home(){
   var all=sorted(),v=$('view'),P=DATA.portada||{};
   if(!all.length){v.innerHTML='<p class="none">Todavía no hay notas publicadas.</p>';v.insertAdjacentHTML('afterend',ppBand([])+coBand());return}
@@ -482,6 +523,7 @@ function home(){
     (below.length?'<div class="leadmore">'+below.map(function(a){return card(a)}).join('')+'</div>':'');
   h+='<aside class="side"><h2 class="blockhead">Lo último</h2>'+(side.length?'<ul class="latest">'+side.map(function(a){return '<li><a href="'+href(a)+'"><time datetime="'+esc(a.date)+'">'+esc(sdate(a.date))+'</time>'+vol(a)+'<h3 class="h">'+esc(a.title)+'</h3></a></li>'}).join('')+'</ul>':'<p class="meta">Muy pronto, más notas.</p>')+
     (cardSel[0]?sCard(cardSel[0]):'')+'</aside>'+(cardSel[1]?'<div class="side2">'+sCard(cardSel[1])+'</div>':'')+'</div>';
+  h+=adPick('portada');
   if(more.length)h+='<div class="row">'+more.map(function(a){return card(a)}).join('')+'</div>';
   custom.forEach(function(x){h+=blockHTML(x.b,x.items)});
   if(P.autoSections!==false){
@@ -596,6 +638,7 @@ function autolink(root){
     if(root.querySelector('a[href="'+l.url.replace(/"/g,'\\"')+'"]'))return;
     var re;try{re=new RegExp('(^|[^\\p{L}\\p{N}])('+reEsc(l.name)+')(?![\\p{L}\\p{N}])','iu')}catch(e){return}
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){for(var p=n.parentNode;p&&p!==root;p=p.parentNode){
+      if(p.hasAttribute&&p.hasAttribute('data-ad'))return NodeFilter.FILTER_REJECT;
       if(/^(A|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|FIGCAPTION)$/.test(p.nodeName))return NodeFilter.FILTER_REJECT;
       /* subtítulos: texto en negrita que es todo el contenido de su párrafo */
       if(/^(STRONG|B)$/.test(p.nodeName)&&p.parentNode&&p.parentNode.textContent.trim()===p.textContent.trim())return NodeFilter.FILTER_REJECT
@@ -614,12 +657,14 @@ function article(id){
   var url=location.origin+'/n/'+encodeURIComponent(a.id);
   var rel=sorted().filter(function(x){return x!==a&&cats(x).some(function(c){return inSec(a,slug(c))})});
   rel=rel.concat(sorted().filter(function(x){return x!==a&&rel.indexOf(x)<0})).slice(0,3);
+  var bodyHtml=md(a.body),adMid=adRand(adsFor('nota-medio'));
+  if(adMid)bodyHtml=adInBody(bodyHtml,adMid);
   var h='<article class="art"><div class="crumb"><a href="#">Portada</a> / '+cats(a).map(function(c){return '<a href="#seccion-'+slug(c)+'">'+esc(c)+'</a>'}).join(' · ')+'</div>'+
     (a.kicker?'<p class="volanta">'+esc(a.kicker)+'</p>':'')+'<h1>'+esc(a.title)+'</h1>'+(a.dek?'<p class="dek">'+esc(a.dek)+'</p>':'')+
     '<div class="byline"><span>Por <strong>'+esc(a.author||'Julieta Ochoa')+'</strong> · '+esc(fdate(a.date))+' · '+mins+' min de lectura</span>'+
     '<span class="share"><a href="https://wa.me/?text='+encodeURIComponent(a.title+' '+url)+'" target="_blank" rel="noopener">WhatsApp</a><a href="https://twitter.com/intent/tweet?text='+encodeURIComponent(a.title)+'&url='+encodeURIComponent(url)+'" target="_blank" rel="noopener">X</a><button type="button" id="copy">Copiar link</button></span></div>'+
     (a.image?'<figure>'+ph(a,true)+(a.credit?'<figcaption>'+esc(a.credit)+'</figcaption>':'')+'</figure>':'')+
-    '<div class="body'+(words(a.body)>60?' dc':'')+'">'+md(a.body)+'</div>'+
+    '<div class="body'+(words(a.body)>60?' dc':'')+'">'+bodyHtml+'</div>'+adPick('nota-final')+
     (a.link?'<p class="orig">Leé la nota completa en <a href="'+esc(a.link)+'" target="_blank" rel="noopener">'+esc(a.link.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])+' ↗</a></p>':'')+
     fuentes(a)+'</article>';
   if(rel.length)h+='<section class="related wrap" style="padding:0"><h2 class="blockhead">Te puede interesar</h2><div class="row">'+rel.map(function(x){return card(x)}).join('')+'</div></section>';

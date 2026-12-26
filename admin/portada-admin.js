@@ -810,3 +810,31 @@
     if (window.console) console.error('Subida de videos:', e);
   }
 })();
+
+/* ---------- 10) Vista previa de los anuncios ---------- */
+(function () {
+  try {
+    if (!window.CMS || !window.h || !window.createClass) return;
+    var h = window.h, createClass = window.createClass, CMS = window.CMS;
+    function s(v) { return v == null ? '' : String(v); }
+    function src(v) { v = s(v).trim(); if (!v) return ''; if (/^(https?:|data:|blob:)/.test(v)) return v; return window.location.origin + '/' + v.replace(/^\//, ''); }
+    var P = createClass({
+      render: function () {
+        var D = this.props.entry.get('data').toJS();
+        var img = src(D.imagen), card = !!(D.titulo || D.texto || D.boton);
+        var inner = [img ? h('img', { src: img, alt: '' }) : null,
+          card ? h('span', { className: 'ad-txt' }, D.titulo ? h('b', null, D.titulo) : null, D.texto ? h('span', null, D.texto) : null, D.boton ? h('em', { className: 'ad-btn' }, D.boton) : null) : null];
+        var ph = (!img && !card) ? h('p', { className: 'pvbar' }, 'Cargá una imagen o un texto para ver el anuncio.') : null;
+        return h('div', { className: 'pvroot' },
+          h('div', { className: 'pvbar' }, 'Así se ve el anuncio en la revista.'),
+          h('div', { style: { padding: '8px 16px', maxWidth: '760px' } }, ph || h('aside', { className: 'ad ' + (card ? 'ad-card' : 'ad-banner') },
+            h('span', { className: 'ad-tag' }, D.etiqueta || 'Publicidad'),
+            h('a', { className: 'ad-box', href: '#', onClick: function (e) { e.preventDefault(); } }, inner))));
+      }
+    });
+    CMS.registerPreviewStyle('.ad{margin:16px 0;padding:12px 0;border-block:1px solid #D5E3E6;font-family:Jost,system-ui,sans-serif}.ad-tag{display:block;margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#6B858A}.ad-box{display:flex;gap:16px;align-items:center;color:inherit;text-decoration:none}.ad-banner .ad-box{display:block}.ad-banner img{width:100%;height:auto;border-radius:12px}.ad-card .ad-box{background:#F2F8F9;padding:12px;border-radius:12px}.ad-card img{flex:none;width:150px;height:150px;object-fit:cover;border-radius:10px}.ad-txt{display:flex;flex-direction:column;gap:6px;min-width:0}.ad-txt b{font-family:Newsreader,Georgia,serif;font-size:21px;font-weight:600;line-height:1.2}.ad-txt span{font-size:15px;line-height:1.45;color:#3F5D64}.ad-btn{align-self:flex-start;margin-top:4px;padding:8px 16px;border-radius:999px;background:#2F6E7A;color:#fff;font-style:normal;font-size:14px;font-weight:600}', { raw: true });
+    CMS.registerPreviewTemplate('anuncios', P);
+  } catch (e) {
+    if (window.console) console.error('Vista previa de anuncios:', e);
+  }
+})();
