@@ -9,7 +9,13 @@
 <link rel="apple-touch-icon" href="marca/apple-touch-icon.png">
 <meta property="og:title" content="Sweetie">
 <meta property="og:description" content="Revista digital de Julieta Ochoa.">
-<meta property="og:image" content="marca/sweetie-redes-1200x630.png">
+<meta property="og:image" content="https://sweetie.sweetiemagazine-com.workers.dev/marca/sweetie-redes-1200x630.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sweetie">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sweetie">
+<meta name="twitter:description" content="Revista digital de Julieta Ochoa.">
+<meta name="twitter:image" content="https://sweetie.sweetiemagazine-com.workers.dev/marca/sweetie-redes-1200x630.png">
 <meta name="description" content="Sweetie, revista digital de Julieta Ochoa: música, cine y series, medios y cultura.">
 <link rel="preload" href="fonts/girly-moods.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -605,7 +611,7 @@ function article(id){
   if(!a){v.innerHTML='<p class="none">No encontramos esta nota. <a href="#">Volver a la portada</a></p>';return}
   document.title=a.title+' · Sweetie';
   var mins=Math.max(1,Math.round(words(a.body)/200));
-  var url=location.href;
+  var url=location.origin+'/n/'+encodeURIComponent(a.id);
   var rel=sorted().filter(function(x){return x!==a&&cats(x).some(function(c){return inSec(a,slug(c))})});
   rel=rel.concat(sorted().filter(function(x){return x!==a&&rel.indexOf(x)<0})).slice(0,3);
   var h='<article class="art"><div class="crumb"><a href="#">Portada</a> / '+cats(a).map(function(c){return '<a href="#seccion-'+slug(c)+'">'+esc(c)+'</a>'}).join(' · ')+'</div>'+
