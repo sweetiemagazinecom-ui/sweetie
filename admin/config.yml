@@ -44,6 +44,9 @@ collections:
     - name: seccion
       label: Sección
       field: category
+    - name: carpeta
+      label: Carpeta
+      field: carpeta
     - name: mes
       label: Mes
       field: date
@@ -87,6 +90,18 @@ collections:
     multiple: true
     required: false
     hint: Opcional. Otras secciones donde la nota también aparece.
+  - name: carpeta
+    label: Carpeta (para ordenar mis notas)
+    widget: relation
+    collection: ajustes
+    file: ajustes
+    value_field: carpetas.*
+    search_fields:
+    - carpetas.*
+    display_fields:
+    - carpetas.*
+    required: false
+    hint: Opcional y solo para vos, no se ve en la revista. Las carpetas las armás en Ajustes de la revista › Carpetas para ordenar notas. En la lista de Notas podés agrupar por Carpeta.
   - name: date
     label: Fecha de publicación
     widget: datetime
@@ -286,6 +301,11 @@ collections:
       label: Todas las secciones
       widget: list
       hint: Todas las secciones de la revista, en orden. Aparecen en el menú lateral y en las opciones de cada nota.
+    - name: carpetas
+      label: Carpetas para ordenar notas
+      widget: list
+      required: false
+      hint: Escribí el nombre de cada carpeta que quieras (por ejemplo Borradores de enero, Para revisar, Entrevistas). Después elegís la carpeta en cada nota. Es solo para tu orden, no se ve en la revista.
     - name: topSections
       label: Secciones visibles arriba
       widget: relation

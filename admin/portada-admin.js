@@ -114,20 +114,20 @@
         var pane = w < 900 ? w : (w - 250) / 2;
         var scale = Math.max(0.3, Math.min(0.8, (pane - 24) / 1200));
         var lead = C.lead;
+        var cardEl = function (c) { return h('div', { className: 'scard' }, ph(c), vol(c), h('h3', { className: 'h' }, c.title, tg(C, c))); };
         var front = h('div', { className: 'front' },
-          h('div', { className: 'lcol' },
-            h('div', { className: 'lead' }, ph(lead), vol(lead),
-              h('h2', { className: 'h' }, lead.title, tg(C, lead)),
-              lead.dek ? h('p', { className: 'dek' }, lead.dek) : null,
-              h('div', { className: 'meta' }, 'Por ' + (lead.author || 'Julieta Ochoa') + ' · ' + fdate(lead.date))),
-            C.below.length ? h('div', { className: 'leadmore' }, C.below.map(function (a) { return card(C, a); })) : null),
+          h('div', { className: 'lead' }, ph(lead), vol(lead),
+            h('h2', { className: 'h' }, lead.title, tg(C, lead)),
+            lead.dek ? h('p', { className: 'dek' }, lead.dek) : null,
+            h('div', { className: 'meta' }, 'Por ' + (lead.author || 'Julieta Ochoa') + ' · ' + fdate(lead.date))),
+          C.below.length ? h('div', { className: 'leadmore' }, C.below.map(function (a) { return card(C, a); })) : null,
           h('aside', { className: 'side' },
             h('h2', { className: 'blockhead' }, 'Lo último'),
             C.side.length ? h('ul', { className: 'latest' }, C.side.map(function (a) {
               return h('li', { key: a.id }, h('time', null, sdate(a.date)), vol(a), h('h3', { className: 'h' }, a.title, tg(C, a)));
             })) : h('p', { className: 'meta' }, 'Sin notas en Lo último.'),
-            C.card ? h('div', { className: 'scard' }, ph(C.card), vol(C.card), h('h3', { className: 'h' }, C.card.title, tg(C, C.card))) : null,
-            C.card2 ? h('div', { className: 'scard' }, ph(C.card2), vol(C.card2), h('h3', { className: 'h' }, C.card2.title, tg(C, C.card2))) : null));
+            C.card ? cardEl(C.card) : null),
+          C.card2 ? h('div', { className: 'side2' }, cardEl(C.card2)) : null);
         return h('div', { className: 'pvroot' },
           h('div', { className: 'pvbar' }, 'Vista previa de la portada. "auto" = lo completó el sitio solo.'),
           C.missing.length ? h('div', { className: 'pvwarn' }, 'No se encontró o no está publicada: ' + C.missing.join(', ')) : null,
@@ -152,10 +152,10 @@
       + '.au{font:400 11px Jost,sans-serif;background:#EFEFEF;color:#5E5E5E;border-radius:4px;padding:0 5px;margin-left:6px;letter-spacing:0;vertical-align:middle}'
       + '.ph{position:relative;overflow:hidden;background:var(--paper-2)}.ph img{width:100%;height:100%;object-fit:cover}'
       + '.ph.empty{display:grid;place-items:center;min-height:120px}.ph.empty span{font-size:30px;color:var(--band)}'
-      + '.front{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:0 32px}.lcol{min-width:0}'
+      + '.front{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);grid-template-areas:"lead side" "more side2";gap:0 32px}.lead{grid-area:lead;min-width:0}'
       + '.lead .ph{aspect-ratio:16/9}.lead .h{font-size:48px;margin-top:12px}.lead .dek{font-size:21px}.lead .vol{margin-top:16px}'
-      + '.leadmore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}.leadmore .card .h{font-size:18px}'
-      + '.side{border-left:1px solid var(--rule);padding-left:32px;display:flex;flex-direction:column}'
+      + '.leadmore{grid-area:more;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}.leadmore .card .h{font-size:18px}'
+      + '.side{grid-area:side;min-width:0;border-left:1px solid var(--rule);padding-left:32px;display:flex;flex-direction:column}.side2{grid-area:side2;min-width:0;border-left:1px solid var(--rule);padding-left:32px;padding-top:49px}.side2 .scard{margin-top:0}'
       + '.blockhead{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}.blockhead:after{content:"";flex:1;height:1px;background:var(--rule-strong)}'
       + '.latest{margin:0;padding:0;list-style:none}.latest li{padding:16px 0;border-bottom:1px solid var(--rule)}.latest li:first-child{padding-top:4px}'
       + '.latest time{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.latest .h{font-size:19px;margin-top:4px}'
@@ -709,5 +709,104 @@
     }
   } catch (e) {
     if (window.console) console.error('Achicar imágenes:', e);
+  }
+})();
+
+/* ---------- 9) Videos: se suben directo a tu repositorio (el guardado normal del panel se corta con archivos grandes) ---------- */
+(function () {
+  try {
+    var busy = false;
+    function isVideo(f) { return /\.(mp4|mov|m4v|webm)$/i.test(f.name || '') || /^video\//.test(f.type || ''); }
+    function mb(n) { return (Math.round(n / 104857.6) / 10).toString().replace('.', ',') + ' MB'; }
+    function toast(t, sticky) {
+      var d = document.createElement('div'); d.textContent = t; d.setAttribute('data-sw-vtoast', '1');
+      d.setAttribute('popover', 'manual');
+      d.style.cssText = 'margin:0;inset:auto auto 24px 50%;transform:translateX(-50%);border:0;background:#222;color:#fff;padding:10px 16px;border-radius:8px;font:14px system-ui,sans-serif;max-width:90vw;text-align:center';
+      document.body.appendChild(d); try { d.showPopover(); } catch (e) {}
+      if (!sticky) setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 9000);
+      return d;
+    }
+    function clearToasts() { [].forEach.call(document.querySelectorAll('[data-sw-vtoast]'), function (n) { n.parentNode && n.parentNode.removeChild(n); }); }
+    function slug(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'video'; }
+    function b64(file) {
+      return new Promise(function (res, rej) {
+        var r = new FileReader();
+        r.onload = function () { var s = String(r.result); res(s.slice(s.indexOf(',') + 1)); };
+        r.onerror = function () { rej(new Error('No pude leer el archivo')); };
+        r.readAsDataURL(file);
+      });
+    }
+    function conf() {
+      var repo = 'sweetiemagazinecom-ui/sweetie', branch = 'main', folder = 'uploads';
+      return fetch('/admin/config.yml', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (c) {
+        var m = c.match(/repo:\s*(\S+)/); if (m) repo = m[1];
+        m = c.match(/branch:\s*(\S+)/); if (m) branch = m[1];
+        m = c.match(/^media_folder:\s*(\S+)/m); if (m) folder = m[1].replace(/^\/+|\/+$/g, '');
+        return { repo: repo, branch: branch, folder: folder };
+      }).catch(function () { return { repo: repo, branch: branch, folder: folder }; });
+    }
+    function setVal(inp, v) {
+      var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      set.call(inp, v); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    /* completa solo el campo con la ruta del video ya subido (usa la opción "Enter URL" del panel) */
+    function attach(dlg, path) {
+      return new Promise(function (res) {
+        var btn = [].filter.call(dlg.querySelectorAll('button'), function (b) { return /Enter URL/i.test(b.innerText || ''); })[0];
+        if (!btn) { res(false); return; }
+        btn.click();
+        setTimeout(function () {
+          var inp = [].filter.call(dlg.querySelectorAll('input'), function (i) { return i.type !== 'file' && i.type !== 'checkbox' && i.type !== 'radio' && i.offsetParent; }).pop();
+          if (!inp) { res(false); return; }
+          inp.focus(); setVal(inp, path);
+          setTimeout(function () {
+            var ins = [].filter.call(dlg.querySelectorAll('button'), function (b) { return /^insert$/i.test((b.innerText || '').trim()); })[0];
+            if (ins && !ins.disabled) { ins.click(); res(true); } else res(false);
+          }, 250);
+        }, 350);
+      });
+    }
+
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (busy || !t || t.type !== 'file' || !t.files || !t.files.length) return;
+      var file = t.files[0];
+      if (!isVideo(file)) return;
+      e.stopImmediatePropagation();
+      var dlg = t.closest('dialog') || document;
+      try { t.value = ''; } catch (x) {}
+      var user = null;
+      try { user = JSON.parse(localStorage.getItem('sveltia-cms.user') || 'null'); } catch (x) {}
+      if (!user || !user.token) { alert('No encuentro tu sesión de GitHub. Cerrá sesión en el panel, volvé a entrar y probá de nuevo.'); return; }
+      busy = true;
+      var wait = toast('Subiendo el video (' + mb(file.size) + ')… no cierres esta pestaña.', true);
+      var path;
+      conf().then(function (c) {
+        var ext = (file.name.match(/\.[a-z0-9]+$/i) || ['.mp4'])[0].toLowerCase();
+        var name = slug(file.name.replace(/\.[^.]+$/, '')) + '-' + Date.now().toString(36) + ext;
+        path = c.folder + '/' + name;
+        return b64(file).then(function (data) {
+          return fetch('https://api.github.com/repos/' + c.repo + '/contents/' + path, {
+            method: 'PUT',
+            headers: { Authorization: 'Bearer ' + user.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: 'Upload “' + path + '”', content: data, branch: c.branch })
+          });
+        });
+      }).then(function (r) {
+        if (r.status === 201 || r.status === 200) return true;
+        return r.text().then(function (tx) { var m = ''; try { m = JSON.parse(tx).message; } catch (x) { m = tx.slice(0, 160); } throw new Error('GitHub respondió ' + r.status + (m ? ': ' + m : '')); });
+      }).then(function () {
+        clearToasts();
+        return attach(dlg, '/' + path).then(function (ok) {
+          toast(ok ? 'Video subido y agregado a la nota ✓' : 'Video subido ✓. En esta ventana tocá «Enter URL» y pegá: /' + path);
+        });
+      }).catch(function (err) {
+        clearToasts();
+        var msg = String((err && err.message) || err);
+        alert('No se pudo subir el video.\n\n' + (/Failed to fetch/i.test(msg) ? 'Se cortó la conexión con GitHub. Probá de nuevo; si sigue, achicá el video.' : msg));
+      }).then(function () { busy = false; });
+    }, true);
+  } catch (e) {
+    if (window.console) console.error('Subida de videos:', e);
   }
 })();

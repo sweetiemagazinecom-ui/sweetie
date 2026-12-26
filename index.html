@@ -85,17 +85,19 @@ a:hover .h{text-decoration:underline;text-decoration-thickness:1px;text-underlin
 .ph.empty{display:grid;place-items:center}
 .ph.empty span{font-family:var(--logo);font-size:44px;color:var(--band)}
 /* portada */
-.front{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:0 32px}
+.front{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);grid-template-areas:"lead side" "more side2";gap:0 32px}
 .lcol{min-width:0}
-.lead{display:block}
+.lead{display:block;grid-area:lead;min-width:0}
 .lead .ph{aspect-ratio:16/9}
 .lead .h{font-size:clamp(30px,4.2vw,48px);margin-top:12px}
 .lead .dek{font-size:clamp(18px,1.8vw,21px)}
 .lead .vol{margin-top:16px}
 /* notas secundarias con foto debajo de la nota principal */
-.leadmore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
+.leadmore{grid-area:more;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
 .leadmore .card .h{font-size:18px}
-.side{border-left:1px solid var(--rule);padding-left:32px;display:flex;flex-direction:column}
+.side{grid-area:side;min-width:0;border-left:1px solid var(--rule);padding-left:32px;display:flex;flex-direction:column}
+.side2{grid-area:side2;min-width:0;border-left:1px solid var(--rule);padding-left:32px;padding-top:49px}
+.side2 .scard{margin-top:0}
 .blockhead{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
 .blockhead::after{content:"";flex:1;height:1px;background:var(--rule-strong)}
 .blockhead a{order:2;font-size:12px;letter-spacing:.1em;color:var(--link);font-weight:600}
@@ -255,8 +257,9 @@ footer ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px
 footer a:hover{text-decoration:underline}
 footer .legal{grid-column:1/-1;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);font-size:13px;opacity:.7}
 @media (max-width:900px){
-  .front{grid-template-columns:1fr}
+  .front{grid-template-columns:1fr;grid-template-areas:"lead" "more" "side" "side2"}
   .side{border-left:0;padding-left:0;margin-top:28px}
+  .side2{border-left:0;padding-left:0;margin-top:22px;padding-top:0}
   .row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .secgrid{grid-template-columns:1fr 1fr}.secgrid .big{grid-column:1/-1}
   .pp-band .wrap,.co-band .wrap{grid-template-columns:1fr}
@@ -468,10 +471,11 @@ function home(){
     var fillTo=function(arr,max,needImg){pool.forEach(function(a){if(arr.length<max&&used.indexOf(a)<0&&(!needImg||a.image)){arr.push(a);used.push(a)}})};
     fillTo(side,3,false);fillTo(cardSel,2,true);fillTo(below,3,true);
   }
-  var h='<div class="front"><div class="lcol"><a class="lead" href="'+href(lead)+'">'+ph(lead,true)+vol(lead)+'<h2 class="h">'+esc(lead.title)+'</h2>'+(lead.dek?'<p class="dek">'+esc(lead.dek)+'</p>':'')+'<div class="meta">Por '+esc(lead.author||'Julieta Ochoa')+' · '+esc(fdate(lead.date))+'</div></a>'+
-    (below.length?'<div class="leadmore">'+below.map(function(a){return card(a)}).join('')+'</div>':'')+'</div>';
+  function sCard(sc){return '<a class="scard" href="'+href(sc)+'">'+ph(sc)+vol(sc)+'<h3 class="h">'+esc(sc.title)+'</h3></a>'}
+  var h='<div class="front"><a class="lead" href="'+href(lead)+'">'+ph(lead,true)+vol(lead)+'<h2 class="h">'+esc(lead.title)+'</h2>'+(lead.dek?'<p class="dek">'+esc(lead.dek)+'</p>':'')+'<div class="meta">Por '+esc(lead.author||'Julieta Ochoa')+' · '+esc(fdate(lead.date))+'</div></a>'+
+    (below.length?'<div class="leadmore">'+below.map(function(a){return card(a)}).join('')+'</div>':'');
   h+='<aside class="side"><h2 class="blockhead">Lo último</h2>'+(side.length?'<ul class="latest">'+side.map(function(a){return '<li><a href="'+href(a)+'"><time datetime="'+esc(a.date)+'">'+esc(sdate(a.date))+'</time>'+vol(a)+'<h3 class="h">'+esc(a.title)+'</h3></a></li>'}).join('')+'</ul>':'<p class="meta">Muy pronto, más notas.</p>')+
-    cardSel.map(function(sc){return '<a class="scard" href="'+href(sc)+'">'+ph(sc)+vol(sc)+'<h3 class="h">'+esc(sc.title)+'</h3></a>'}).join('')+'</aside></div>';
+    (cardSel[0]?sCard(cardSel[0]):'')+'</aside>'+(cardSel[1]?'<div class="side2">'+sCard(cardSel[1])+'</div>':'')+'</div>';
   if(more.length)h+='<div class="row">'+more.map(function(a){return card(a)}).join('')+'</div>';
   custom.forEach(function(x){h+=blockHTML(x.b,x.items)});
   if(P.autoSections!==false){
