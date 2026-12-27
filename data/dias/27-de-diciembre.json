@@ -33,7 +33,7 @@
           "titulo": "Día soleado",
           "respuesta": "Se espera un día de sol y calor",
           "detalle": "Con máximas de 30 y mínimas de 15 grados, y un atardecer a las 20.10hrs",
-          "imagen": "",
+          "imagen": "/uploads/pasted-image-1798391895580.jpeg",
           "link": ""
         }
       ]
@@ -49,9 +49,48 @@
           "detalle": "Línea B: Reabre la estación Medrano / Linea C: Independencia y Lavalle cerradas por obra de renovación/ Línea E: Entre Rîos y Urquiza cerradas por obras de renovación.",
           "imagen": "/uploads/pasted-image-1798391844639.jpeg",
           "link": ""
+        },
+        {
+          "titulo": "Trenes",
+          "respuesta": "Funcionamiento normal",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798214529580.jpeg",
+          "link": ""
+        },
+        {
+          "titulo": "Colectivos",
+          "respuesta": "No se registran paros activos",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798391971253.jpeg",
+          "link": ""
         }
       ]
     }
   ],
-  "cumple": []
+  "cumple": [
+    {
+      "nombre": "Timothee Chalamet (31)",
+      "rol": "Actor estadounidense",
+      "imagen": "/uploads/pasted-image-1798392110052.jpeg",
+      "link": "https://www.instagram.com/tchalamet/?hl=en"
+    },
+    {
+      "nombre": "Chloe Bridges (35)",
+      "rol": "Actriz estadounidense",
+      "imagen": "/uploads/pasted-image-1798392167199.png",
+      "link": "https://www.instagram.com/p/Dg85atGG4CV/"
+    },
+    {
+      "nombre": "Olivia Cooke (33)",
+      "rol": "actriz británica",
+      "imagen": "/uploads/pasted-image-1798392214216.jpeg",
+      "link": "https://www.instagram.com/livkatecooke/?hl=en"
+    },
+    {
+      "nombre": "Gaspar Noé",
+      "rol": "Director y guionista argentino",
+      "imagen": "/uploads/pasted-image-1798392291214.jpeg",
+      "link": "https://www.instagram.com/gasparnoeofficial/?hl=en"
+    }
+  ]
 }
