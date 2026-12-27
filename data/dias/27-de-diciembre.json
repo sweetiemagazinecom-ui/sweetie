@@ -1,0 +1,57 @@
+{
+  "nombre": "27 de diciembre",
+  "fecha": "2026-12-27",
+  "repetir": true,
+  "grupos": [
+    {
+      "titulo": "Calendario",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Un día como hoy",
+          "respuesta": "en 1943 nacía el cantante Joan Manuel Serrat",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798391608309.png",
+          "link": ""
+        },
+        {
+          "titulo": "en 2001",
+          "respuesta": "Racing celebraba otro título",
+          "detalle": "El equipo de Avellaneda salía campeón del futbol argentino tras 35 años.",
+          "imagen": "/uploads/pasted-image-1798391713033.png",
+          "link": ""
+        }
+      ]
+    },
+    {
+      "titulo": "Clima",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Día soleado",
+          "respuesta": "Se espera un día de sol y calor",
+          "detalle": "Con máximas de 30 y mínimas de 15 grados, y un atardecer a las 20.10hrs",
+          "imagen": "",
+          "link": ""
+        }
+      ]
+    },
+    {
+      "titulo": "Transporte",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Subtes",
+          "respuesta": "Lineas B,C y E",
+          "detalle": "Línea B: Reabre la estación Medrano / Linea C: Independencia y Lavalle cerradas por obra de renovación/ Línea E: Entre Rîos y Urquiza cerradas por obras de renovación.",
+          "imagen": "/uploads/pasted-image-1798391844639.jpeg",
+          "link": ""
+        }
+      ]
+    }
+  ],
+  "cumple": []
+}
