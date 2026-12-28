@@ -563,7 +563,7 @@
       if (m > 4) return ' ⚠ pesada';
       return '';
     }
-    function build() {
+    function buildCore() {
       var box = document.createElement('div');
       box.setAttribute('data-sw-detail', '1');
       box.style.cssText = 'margin:12px 0 0;padding:12px 14px;background:rgba(194,80,110,.10);border-left:3px solid #C2506E;border-radius:6px;font:14px/1.5 system-ui,sans-serif;max-height:42vh;overflow:auto;text-align:left';
@@ -589,6 +589,78 @@
         else if (total > 20 * 1048576) line('El total es grande. Guardá la nota con pocas imágenes por vez y agregá el resto después.');
       }
       if (LAST.error && LAST.error.msg) line('Detalle técnico: ' + LAST.error.msg, false, true);
+      return box;
+    }
+
+    /* ----- prueba de conexión con GitHub: averigua qué tamaño de envío logra pasar desde tu computadora ----- */
+    function randB64(n) {
+      var bytes = new Uint8Array(n);
+      for (var i = 0; i < n; i += 65536) crypto.getRandomValues(bytes.subarray(i, Math.min(n, i + 65536)));
+      var s = '', CH = 0x8000;
+      for (var j = 0; j < n; j += CH) s += String.fromCharCode.apply(null, bytes.subarray(j, Math.min(n, j + CH)));
+      return btoa(s);
+    }
+    function timed(url, init) {
+      var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 25000);
+      init.signal = ctl.signal;
+      return origFetch(url, init).then(function (r) { clearTimeout(t); return { ok: true, status: r.status }; },
+        function (e) { clearTimeout(t); return { ok: false, err: String((e && e.name === 'AbortError') ? 'tardó demasiado' : (e && e.message) || e) }; });
+    }
+    function runConnTest(out, btn) {
+      var user = null;
+      try { user = JSON.parse(localStorage.getItem('sveltia-cms.user') || 'null'); } catch (e) {}
+      function line(t, bold) { var d = document.createElement('div'); d.textContent = t; d.style.marginTop = '4px'; if (bold) d.style.fontWeight = '700'; out.appendChild(d); }
+      out.textContent = '';
+      if (!user || !user.token) { line('No encuentro tu sesión de GitHub. Cerrá sesión en el panel, volvé a entrar y probá de nuevo.'); return; }
+      btn.disabled = true; btn.textContent = 'Probando…';
+      var H = { Authorization: 'Bearer ' + user.token, Accept: 'application/vnd.github+json' };
+      var repo = 'sweetiemagazinecom-ui/sweetie', res = { gql: [], rest: [] };
+      var sizes = [20, 100, 300, 600, 1200, 3000];
+      function mbl(kb) { return kb >= 1000 ? (kb / 1000) + ' MB' : kb + ' KB'; }
+      fetch('/admin/config.yml', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (c) { var m = c.match(/repo:\s*(\S+)/); if (m) repo = m[1]; }).catch(function () {})
+      .then(function () { return timed('https://api.github.com/user', { headers: H }); })
+      .then(function (r) {
+        line('Conexión básica con GitHub: ' + (r.ok ? '✓ funciona (' + r.status + ')' : '✗ falla (' + r.err + ')'), true);
+        res.basic = r;
+        var chain = Promise.resolve();
+        [['gql', 'Envíos al guardado normal del panel'], ['rest', 'Envíos por la vía alternativa']].forEach(function (g) {
+          chain = chain.then(function () { line(g[1] + ':', true); var fails = 0; var p = Promise.resolve();
+            sizes.forEach(function (kb) {
+              p = p.then(function () {
+                if (fails >= 2) { res[g[0]].push({ kb: kb, ok: null }); return; }
+                var bytes = kb * 1024, req;
+                if (g[0] === 'gql') req = timed('https://api.github.com/graphql', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ query: 'query($pad:String){viewer{login}}', variables: { pad: randB64(bytes).slice(0, Math.round(bytes * 1.33)) } }) });
+                else req = timed('https://api.github.com/repos/' + repo + '/git/blobs', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ content: randB64(bytes), encoding: 'base64' }) });
+                return req.then(function (r) {
+                  res[g[0]].push({ kb: kb, ok: r.ok });
+                  if (!r.ok) fails++; else fails = 0;
+                  line('   ' + mbl(kb) + ': ' + (r.ok ? '✓ pasó' : '✗ se cortó (' + r.err + ')'));
+                });
+              });
+            });
+            return p;
+          });
+        });
+        return chain;
+      }).then(function () {
+        function maxOk(a) { var m = 0; a.forEach(function (x) { if (x.ok) m = Math.max(m, x.kb); }); return m; }
+        var g = maxOk(res.gql), r = maxOk(res.rest), allOk = res.gql.concat(res.rest).every(function (x) { return x.ok !== false; });
+        line('Conclusión', true);
+        if (!res.basic.ok) line('Algo bloquea la conexión de este navegador con GitHub: probá en otro navegador o en una ventana de incógnito (sin extensiones), apagá la VPN o la protección web del antivirus, o probá con los datos del celular.');
+        else if (allOk) line('Tu conexión pasa todos los tamaños. El problema no parece ser la red; mandame una captura de esta pantalla.');
+        else if (g === 0 && r === 0) line('Los envíos con datos se cortan siempre desde tu computadora, aunque sean chicos. Suele ser una extensión del navegador, la VPN o el antivirus. Probá en incógnito, en otro navegador o con los datos del celular.');
+        else line('Los envíos grandes se cortan en tu conexión: pasa hasta ' + mbl(Math.max(g, r)) + ' pero no más. Suele ser la VPN, el antivirus o el router. Probá en otro navegador, sin VPN o con los datos del celular. Mientras tanto, subí imágenes de menos de ' + mbl(Math.max(g, r)) + '.');
+        btn.disabled = false; btn.textContent = 'Volver a probar la conexión';
+      });
+    }
+    function build() {
+      var box = buildCore();
+      var wrap = document.createElement('div'); wrap.style.marginTop = '12px';
+      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Probar mi conexión con GitHub';
+      btn.style.cssText = 'padding:7px 14px;border:1px solid #C2506E;border-radius:6px;background:transparent;color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer';
+      var out = document.createElement('div'); out.style.cssText = 'margin-top:8px;font-size:13px;line-height:1.45';
+      btn.addEventListener('click', function () { runConnTest(out, btn); });
+      wrap.appendChild(btn); wrap.appendChild(out); box.appendChild(wrap);
       return box;
     }
     function enhance(dlg) {
