@@ -115,6 +115,12 @@ collections:
     default: false
     required: false
     hint: Mientras esté prendido, la nota no aparece en la revista.
+  - name: sinPublicidad
+    label: No mostrar publicidad en esta nota
+    widget: boolean
+    default: false
+    required: false
+    hint: Si lo prendés, ningún anuncio aparece dentro de esta nota.
   - name: author
     label: Autora
     widget: string
@@ -683,6 +689,39 @@ collections:
     max: 30
     default: 3
     required: false
+  - name: alcance
+    label: En qué notas se muestra (solo para "Dentro de las notas" y "Al final de cada nota")
+    widget: select
+    default: todas
+    options:
+    - label: En todas las notas
+      value: todas
+    - label: Solo en las notas de las secciones que elija
+      value: secciones
+    - label: Solo en las notas que elija
+      value: notas
+  - name: secciones
+    label: Secciones (solo si elegiste "las notas de las secciones que elija")
+    widget: relation
+    collection: ajustes
+    file: ajustes
+    value_field: sections.*
+    search_fields: *id001
+    display_fields: *id002
+    multiple: true
+    required: false
+  - name: notas
+    label: Notas (solo si elegiste "las notas que elija")
+    widget: relation
+    collection: notas
+    value_field: title
+    search_fields:
+    - title
+    display_fields:
+    - title
+    multiple: true
+    required: false
+    hint: Escribí parte del título para buscarla. Para poner anuncios distintos en distintas notas, cargá un anuncio por cada grupo de notas.
   - name: imagen
     label: Imagen del anuncio (opcional)
     widget: image
