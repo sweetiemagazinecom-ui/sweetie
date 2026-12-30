@@ -1,0 +1,36 @@
+{
+  "nombre": "30 de Diciembre",
+  "fecha": "2026-12-30",
+  "repetir": true,
+  "grupos": [
+    {
+      "titulo": "Deportes",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Fallece el arquero Vinicius Jr",
+          "respuesta": "Fue hallado sin vida tras un accidente en lancha",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798670431806.jpeg",
+          "link": ""
+        }
+      ]
+    },
+    {
+      "titulo": "Entretenimiento",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Piratas del Caribe",
+          "respuesta": "Margot Robbie será la protagonista de la nueva entrega",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798670785516.jpeg",
+          "link": ""
+        }
+      ]
+    }
+  ],
+  "cumple": []
+}
