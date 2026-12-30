@@ -46,5 +46,24 @@
       ]
     }
   ],
-  "cumple": []
+  "cumple": [
+    {
+      "nombre": "Kim Tae-hyung",
+      "rol": "Cantante de K-Pop / Integrante de BTS",
+      "imagen": "/uploads/pasted-image-1798672847228.png",
+      "link": "https://www.instagram.com/bts.bighitofficial/?hl=en"
+    },
+    {
+      "nombre": "LeBron James",
+      "rol": "Jugador de Basquet americano",
+      "imagen": "/uploads/pasted-image-1798672910284.png",
+      "link": "https://www.instagram.com/lebron/?hl=en"
+    },
+    {
+      "nombre": "Ellie Goulding",
+      "rol": "Cantante inglesa",
+      "imagen": "/uploads/pasted-image-1798672945980.png",
+      "link": "https://www.instagram.com/elliegoulding/?hl=en"
+    }
+  ]
 }
