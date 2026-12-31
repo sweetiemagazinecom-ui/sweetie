@@ -3,11 +3,11 @@
   "activo": true,
   "ubicacion": "nota-medio",
   "parrafo": 3,
-  "alcance": "secciones",
-  "secciones": [
-    "Astrología"
+  "alcance": "notas",
+  "secciones": [],
+  "notas": [
+    "Conocé tus números para 2027 y que te traen"
   ],
-  "notas": [],
   "imagen": "/uploads/pasted-image-1798750547169.png",
   "titulo": "Conocés tu arcano 2027",
   "texto": "¿Cómo te impactará este año nuevo según el tarot?",
