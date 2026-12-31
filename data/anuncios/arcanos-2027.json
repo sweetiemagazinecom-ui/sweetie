@@ -1,0 +1,19 @@
+{
+  "nombre": "Arcanos 2027",
+  "activo": true,
+  "ubicacion": "nota-medio",
+  "parrafo": 3,
+  "alcance": "secciones",
+  "secciones": [
+    "Astrología"
+  ],
+  "notas": [],
+  "imagen": "/uploads/pasted-image-1798750547169.png",
+  "titulo": "Conocés tu arcano 2027",
+  "texto": "¿Cómo te impactará este año nuevo según el tarot?",
+  "boton": "Hace click acá para conocerlo",
+  "link": "https://sweetie.sweetiemagazine-com.workers.dev/#nota-conoce-tu-arcano-para-el-2027-y-que-te-trae",
+  "etiqueta": "MÁS INFORMACIÓN",
+  "desde": "2026-12-31",
+  "hasta": "2027-04-06"
+}
