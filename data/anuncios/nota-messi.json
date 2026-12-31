@@ -1,0 +1,19 @@
+{
+  "nombre": "Nota Messi",
+  "activo": true,
+  "ubicacion": "nota-medio",
+  "parrafo": 3,
+  "alcance": "notas",
+  "secciones": [],
+  "notas": [
+    "Las inundaciones complican cada vez más la calidad de vida"
+  ],
+  "imagen": "/uploads/pasted-image-1798681949466.png",
+  "titulo": "El tierno gesto de Messi con una fan en medio de las inundaciones",
+  "texto": "Lionel Messi espondió una carta enviada por una fanática de 11 años que atraviesa la crisis en Corrientes. El jugador se habría comunicado con la familia para ofrecer su ayuda.",
+  "boton": "MIRA LA NOTA COMPLETA",
+  "link": "https://sweetie.sweetiemagazine-com.workers.dev/n/el-tierno-gesto-de-lionel-messi-con-una-fanatica",
+  "etiqueta": "TAMBIÉN TE PUEDE INTERESAR",
+  "desde": "2026-12-30",
+  "hasta": ""
+}
