@@ -1,0 +1,42 @@
+{
+  "nombre": "Fin de año",
+  "fecha": "2026-12-31",
+  "repetir": true,
+  "grupos": [
+    {
+      "titulo": "Astrología",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Conocé tu arcano para 2027",
+          "respuesta": "Aprendé qué tiene preparado para vos este año",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798750547169.png",
+          "link": "https://sweetie.sweetiemagazine-com.workers.dev/#nota-conoce-tu-arcano-para-el-2027-y-que-te-trae"
+        },
+        {
+          "titulo": "Conocé tus números para 2027",
+          "respuesta": "Aprendé qué tiene preparado para vos este año",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798750444668.png",
+          "link": "https://sweetie.sweetiemagazine-com.workers.dev/#nota-conoce-tu-arcano-del-2027-y-que-te-trae"
+        }
+      ]
+    }
+  ],
+  "cumple": [
+    {
+      "nombre": "Sophia Laforteza (24)",
+      "rol": "Cantante pop/ Integrante de KATSEYE",
+      "imagen": "/uploads/pasted-image-1798754260304.png",
+      "link": ""
+    },
+    {
+      "nombre": "Agustín Sullivan (37 años)",
+      "rol": "Actor argentino",
+      "imagen": "/uploads/pasted-image-1798754292677.png",
+      "link": ""
+    }
+  ]
+}
