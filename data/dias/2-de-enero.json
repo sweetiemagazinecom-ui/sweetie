@@ -1,0 +1,69 @@
+{
+  "nombre": "2 de Enero",
+  "fecha": "2027-01-02",
+  "repetir": true,
+  "grupos": [
+    {
+      "titulo": "Transporte",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "Subte",
+          "respuesta": "Linea B,C y E con estaciones cerradas por obras",
+          "detalle": "LÍnea B (Estación Medrano cerrada por obras de renovación integral)\n\nLínea C (Estación Lavalle e Independencia cerrada por obras de renovación integral)\n\nLínea E (Estación Entre Ríos y Urquiza cerrada por obras de renovación integral)",
+          "imagen": "/uploads/pasted-image-1798214565604.png",
+          "link": "https://subte.ar/"
+        },
+        {
+          "titulo": "Colectivos",
+          "respuesta": "",
+          "detalle": "No hay paro general de colectivos anunciado para hoy, sábado 2 de enero de 2027, en el AMBA ni en la zona de Buenos Aires.",
+          "imagen": "/uploads/pasted-image-1798391971253.jpeg",
+          "link": ""
+        },
+        {
+          "titulo": "Trenes",
+          "respuesta": "Servicios con limitaciones",
+          "detalle": "Línea Mitre: Restablecimiento tras problemas técnicos en el ramal Tigre.\n\nLínea Sarmiento: Con limitaciones en ramales y cronograma especial/obras en zona de vías; en el ramal Merlo – Lobos circula limitado entre Merlo y Las Heras.\n\nLínea Roca: Con afectaciones según ramal (entre ellas, cierre de estación Hipólito Yrigoyen en ramales de Plaza Constitución y cortes por obra en Cañuelas – Lobos). \n\nTren Universitario de La Plata: interrumpido por obras desde el 1/1 hasta el 31/1 inclusive.\n\nLínea Belgrano Sur: Con alertas/recorrido limitado entre Tapiales y M.C.G. Belgrano por obras.",
+          "imagen": "/uploads/pasted-image-1798910727305.jpeg",
+          "link": ""
+        }
+      ]
+    },
+    {
+      "titulo": "Entretenimiento",
+      "ubicacion": "izquierda",
+      "columnas": "1",
+      "items": [
+        {
+          "titulo": "¡Felicidades!",
+          "respuesta": "Paul Mescal y Gracie Abrams se comprometieron",
+          "detalle": "",
+          "imagen": "/uploads/pasted-image-1798911371777.jpeg",
+          "link": ""
+        }
+      ]
+    }
+  ],
+  "cumple": [
+    {
+      "nombre": "Shelley Hennig (40)",
+      "rol": "Actriz Estadounidense",
+      "imagen": "/uploads/pasted-image-1798911093932.png",
+      "link": ""
+    },
+    {
+      "nombre": "Norman Briski (89)",
+      "rol": "Actor argentino",
+      "imagen": "/uploads/pasted-image-1798911168668.png",
+      "link": ""
+    },
+    {
+      "nombre": "Emmanuel Horvilleur (52)",
+      "rol": "Cantante y músico",
+      "imagen": "/uploads/pasted-image-1798911226903.png",
+      "link": ""
+    }
+  ]
+}
